@@ -1,12 +1,27 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { PageHead, Loading, ErrorState, NextLink } from '../components/ui/bits'
 import { useData } from '../lib/useData'
-import { getProcess } from '../lib/api'
+import { getProcess, getProjects, getCategories } from '../lib/api'
+import { Link } from 'react-router-dom'
+import { Head, CtaBand } from '../components/sections/Sections'
+import { Reveal } from '../components/ui/motion'
+import { Cover } from '../components/ui/bits'
 
 export default function Process() {
   const { data, loading, error } = useData(getProcess, [])
+  const projects = useData(() => getProjects({ featured: true }), []).data
+  const cats = useData(getCategories, []).data
+  const [pick, setPick] = useState(0)
+  const ex = projects?.[pick]
+  const walk = ex
+    ? [
+        ['Listen', 'The problem', ex.challenge],
+        ['Map & sketch', 'What I did', ex.solution],
+        ['Build & test', 'The result', ex.outcome],
+      ].filter(([, , t]) => t)
+    : []
   const ref = useRef()
 
   // desktop: section pins and the steps scroll sideways. phones: normal vertical list.
@@ -63,6 +78,42 @@ export default function Process() {
           </ol>
         </section>
       )}
+      {ex && (
+        <section className="section">
+          <Head n="01" label="In practice" title="The process on a real project" />
+          <div className="topics" role="tablist" aria-label="Pick a project">
+            {projects.map((x, i) => (
+              <button key={x.slug} className={`chip ${i === pick ? 'is-on' : ''}`} onClick={() => setPick(i)} role="tab" aria-selected={i === pick}>
+                {x.title}
+              </button>
+            ))}
+          </div>
+          <div className="x-split" style={{ marginTop: 30 }}>
+            <Reveal key={ex.slug}>
+              <Link to={`/work/${ex.slug}`} className="x-mini" data-cursor="View">
+                <Cover project={ex} index={pick} accent={cats?.find((c) => c.slug === ex.category_slug)?.accent} />
+                <div>
+                  <strong>{ex.title}</strong>
+                  <span className="mono">{ex.year} · {ex.role}</span>
+                </div>
+              </Link>
+            </Reveal>
+            <div className="x-walk" key={ex.slug + '-w'}>
+              {walk.map(([step, label, text], k) => (
+                <Reveal className="x-walk-row" key={step} style={{ gridTemplateColumns: '70px 1fr' }}>
+                  <span className="x-walk-n">0{k + 1}</span>
+                  <div>
+                    <p className="mono pink">{step} · {label}</p>
+                    <p style={{ marginTop: 8 }}>{text}</p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <CtaBand title="Ready to start?" text="Tell me about your idea and we’ll begin with step one: listening." label="Start a project" />
       <NextLink to="/contact" eyebrow="Ready? ◖" title="Start a project" />
     </div>
   )
