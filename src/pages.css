@@ -353,12 +353,14 @@ select {
 /* ── contact ── */
 .contact { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(30px, 6vw, 90px); align-items: start; }
 .contact-side { display: flex; flex-direction: column; gap: 34px; position: sticky; top: 110px; }
+.contact > * { min-width: 0; }
+.contact-side .contact-mail { overflow-wrap: anywhere; }
 .contact-mail { font-family: var(--display); font-size: clamp(17.8px, 1.9vw, 29.6px); text-transform: uppercase; text-align: left; word-break: break-all; transition: color .3s; margin-top: 6px; }
 .contact-mail:hover { color: var(--pink); }
 .form { display: flex; flex-direction: column; gap: 8px; }
 .topics { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.field { display: flex; flex-direction: column; gap: 6px; }
+.form-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 20px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field label { color: var(--grey); display: flex; justify-content: space-between; }
 .field .count { color: #444; }
 .field input, .field textarea {
@@ -445,7 +447,7 @@ select {
 }
 @media (max-width: 600px) {
   .page { padding-top: 90px; }
-  .form-row, .footer-grid, .facts { grid-template-columns: 1fr; }
+  .form-row, .footer-grid, .facts { grid-template-columns: minmax(0,1fr); }
   .subnav-label { display: none; }
   .subnav { position: relative; top: 0; }
   .subnav-inner { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-radius: 16px; }
