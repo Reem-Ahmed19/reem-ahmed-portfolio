@@ -4,6 +4,7 @@ import { SplitText, Reveal, Parallax, ClipReveal } from '../components/ui/motion
 import { useData } from '../lib/useData'
 import { getProjectBySlug, getProjects, getCategories } from '../lib/api'
 import NotFound from './NotFound'
+import { Head, MiniProjects } from '../components/sections/Sections'
 
 /** ONE template for every project: /work/:slug */
 export default function ProjectDetail() {
@@ -21,6 +22,9 @@ export default function ProjectDetail() {
   const list = all.data || []
   const i = list.findIndex((x) => x.slug === slug)
   const next = list.length > 1 ? list[(i + 1) % list.length] : null
+  const prev = list.length > 1 ? list[(i - 1 + list.length) % list.length] : null
+  const related = list.filter((x) => x.category_slug === p.category_slug && x.slug !== p.slug)
+  const sameTools = list.filter((x) => x.slug !== p.slug && x.category_slug !== p.category_slug && (x.tools || []).some((t) => p.tools?.includes(t)))
 
   const story = [
     ['The challenge', p.challenge],
@@ -89,6 +93,50 @@ export default function ProjectDetail() {
           <a href={p.link} target="_blank" rel="noreferrer" className="btn btn-pink">
             Visit the live project ↗
           </a>
+        </section>
+      )}
+
+      {p.tools?.length > 0 && (
+        <section className="section">
+          <Head n="◖" label="Made with" title="Tools on this project" />
+          <Reveal className="x-cloud" stagger={0.05}>
+            {p.tools.map((t) => (
+              <Link key={t} to={`/work?tool=${encodeURIComponent(t)}`} className="x-cloud-tag" style={{ fontSize: '2.2rem' }} data-cursor="Filter">
+                {t}
+                <sup className="mono">{list.filter((x) => x.tools?.includes(t)).length}</sup>
+              </Link>
+            ))}
+          </Reveal>
+          <p className="x-note" style={{ marginTop: 18 }}>The small number shows how many of my projects use that tool. Click one to see them.</p>
+        </section>
+      )}
+
+      {related.length > 0 && (
+        <section className="section">
+          <Head n="◖" label={`More in ${cat?.title || 'this folder'}`} title="From the same folder" />
+          <MiniProjects projects={related} cats={cats.data} limit={3} />
+        </section>
+      )}
+
+      {sameTools.length > 0 && (
+        <section className="section">
+          <Head n="◖" label="Same tools, different folder" title="You might also like" />
+          <MiniProjects projects={sameTools} cats={cats.data} limit={3} />
+        </section>
+      )}
+
+      {prev && next && (
+        <section className="section">
+          <nav className="x-pair" aria-label="Other projects">
+            <Link to={`/work/${prev.slug}`} data-cursor="Prev">
+              <span className="mono">← Previous</span>
+              <strong>{prev.title}</strong>
+            </Link>
+            <Link to={`/work/${next.slug}`} data-cursor="Next">
+              <span className="mono">Next →</span>
+              <strong>{next.title}</strong>
+            </Link>
+          </nav>
         </section>
       )}
 
