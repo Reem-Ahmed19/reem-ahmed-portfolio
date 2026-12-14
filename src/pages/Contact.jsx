@@ -3,6 +3,15 @@ import { PageHead } from '../components/ui/bits'
 import { Reveal } from '../components/ui/motion'
 import { useData } from '../lib/useData'
 import { getProfile, sendMessage } from '../lib/api'
+import { Head } from '../components/sections/Sections'
+import { Marquee } from '../components/ui/Marquee'
+
+const TIPS = [
+  { t: 'Who you are', d: 'Your name, and your company, club or team if you have one.' },
+  { t: 'What you need', d: 'A design, a website, an internship, or something else entirely.' },
+  { t: 'When', d: 'A rough deadline or start date helps me plan.' },
+  { t: 'Links', d: 'Anything I should look at: a brief, a website or examples you like.' },
+]
 
 const EMPTY = { name: '', email: '', subject: '', message: '', website: '' }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -163,6 +172,42 @@ export default function Contact() {
             {status.state === 'sending' ? 'Sending…' : 'Send message ⏏'}
           </button>
         </form>
+      </section>
+
+      <section className="section-wide">
+        <Marquee items={['SAY HELLO', '◖', 'مرحبا', '◖', 'LET’S TALK', '◖']} speed={28} big />
+      </section>
+
+      {p && (
+        <section className="section">
+          <Head n="01" label="Elsewhere" title="Find me online" />
+          <div className="x-links">
+            <a className="x-link" href={`mailto:${p.email}`} data-cursor="Email">
+              <span className="mono">Email</span>
+              <strong className="x-link-mail">{p.email}</strong>
+              <span aria-hidden>→</span>
+            </a>
+            {p.socials?.map((s) => (
+              <a key={s.label} className="x-link" href={s.url} target="_blank" rel="noreferrer" data-cursor="Open">
+                <span className="mono">{s.label}</span>
+                <strong>{s.label === 'LinkedIn' ? 'Let’s connect' : s.label === 'Behance' ? 'More of my work' : s.label}</strong>
+                <span aria-hidden>→</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="section">
+        <Head n="02" label="Before you write" title="What helps me reply fast" />
+        <ol className="x-steps">
+          {TIPS.map((t) => (
+            <li key={t.t}>
+              <strong>{t.t}</strong>
+              <span>{t.d}</span>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <div
