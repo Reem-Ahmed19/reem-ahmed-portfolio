@@ -5,6 +5,7 @@ import { useData } from '../../lib/useData'
 import { getPage } from '../../lib/api'
 import { Breadcrumb, SubNav } from '../layout/SubNav'
 import { Script, toScript } from './Script'
+import { LoadingState, ErrorCard } from './Skeleton'
 
 /** Page heading: eyebrow, huge split title and intro, content from the `pages` table */
 export function PageHead({ pageKey, children, fallbackTitle = '' }) {
@@ -18,7 +19,9 @@ export function PageHead({ pageKey, children, fallbackTitle = '' }) {
         {data ? (
           <SplitText as="h1" text={data.title} className="page-title" immediate delay={0.55} />
         ) : (
-          <h1 className="page-title ghost">{fallbackTitle || ' '}</h1>
+          <h1 className="page-title ghost" aria-busy="true">
+            {fallbackTitle || <span className="sk sk-line sk-title" />}
+          </h1>
         )}
         {data && <Script text={data.script || toScript(data.title)} immediate delay={1.1} className="script-title" />}
       </div>
@@ -87,22 +90,14 @@ export function ProjectCard({ project, index, accent }) {
   )
 }
 
-export function Loading({ label = 'Loading' }) {
-  return (
-    <div className="state" role="status">
-      <span className="state-disc spin" />
-      <span className="mono">{label}…</span>
-    </div>
-  )
+/** Loading placeholder shaped like the content: variant = cards | list | split | text | page */
+export function Loading({ label = 'Loading', variant = 'text', count, slow }) {
+  return <LoadingState label={label} variant={variant} count={count} slow={slow} />
 }
 
-export function ErrorState({ error }) {
-  return (
-    <div className="state is-error" role="alert">
-      <span className="mono pink">✕ Couldn’t load this.</span>
-      <small>{error?.message || 'Please refresh the page.'}</small>
-    </div>
-  )
+/** Connection issue / error card. Pass onRetry (useData's reload) to show a Retry button. */
+export function ErrorState({ error, onRetry }) {
+  return <ErrorCard error={error} onRetry={onRetry} />
 }
 
 export function Empty({ children }) {
