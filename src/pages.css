@@ -101,7 +101,8 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
   font-family: var(--display); font-weight: 400; text-transform: uppercase; line-height: .98;
   font-size: clamp(47.4px, 9.6vw, 155.4px); letter-spacing: -.005em;
 }
-.page-title.ghost { opacity: 0; }
+.page-title.ghost { opacity: 1; color: transparent; }
+.page-title.ghost .sk-title { display: block; }
 .page-intro { max-width: 600px; color: var(--silver); font-size: clamp(16px, 1.5vw, 20px); line-height: 1.55; margin-top: 22px; }
 
 .sec-head { display: flex; flex-direction: column; gap: 14px; margin-bottom: clamp(30px, 5vw, 64px); }

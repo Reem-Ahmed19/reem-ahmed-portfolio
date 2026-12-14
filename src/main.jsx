@@ -1,6 +1,6 @@
-import { StrictMode, lazy, Suspense } from 'react'
+import { StrictMode, lazy, Suspense, Component } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route, Outlet, Navigate, useParams } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Outlet, Navigate, useParams, useLocation } from 'react-router-dom'
 import { Header } from './components/layout/Header'
 import { Footer } from './components/layout/Footer'
 import { Cursor } from './components/layout/Cursor'
@@ -8,6 +8,8 @@ import { SmoothScroll } from './components/layout/SmoothScroll'
 import { PageTransition } from './components/layout/PageTransition'
 import { SilkBackground } from './components/layout/SilkBackground'
 import { Loading } from './components/ui/bits'
+import { ErrorCard } from './components/ui/Skeleton'
+import { ConnectionBar } from './components/layout/ConnectionBar'
 // fonts are bundled with the site (no Google Fonts request)
 import '@fontsource/poppins/400.css'
 import '@fontsource/poppins/500.css'
@@ -37,20 +39,43 @@ function OldCategory() {
   return <Navigate to={`/folders/${slug}`} replace />
 }
 
+/** If a page's code can't download (offline / very slow), show a Retry card instead of a blank screen */
+class PageBoundary extends Component {
+  state = { error: null }
+  static getDerivedStateFromError(error) {
+    return { error }
+  }
+  componentDidUpdate(prev) {
+    if (prev.path !== this.props.path && this.state.error) this.setState({ error: null })
+  }
+  render() {
+    if (!this.state.error) return this.props.children
+    return (
+      <div className="page">
+        <ErrorCard error={this.state.error} onRetry={() => window.location.reload()} />
+      </div>
+    )
+  }
+}
+
 function Layout() {
+  const { pathname } = useLocation()
   return (
     <>
       <SmoothScroll />
       <SilkBackground />
       <Header />
       <main id="main">
-        <Suspense fallback={<div className="page"><Loading /></div>}>
-          <Outlet />
-        </Suspense>
+        <PageBoundary path={pathname}>
+          <Suspense fallback={<Loading variant="page" label="Loading page" />}>
+            <Outlet />
+          </Suspense>
+        </PageBoundary>
       </main>
       <Footer />
       <PageTransition />
       <Cursor />
+      <ConnectionBar />
       <div className="grain" aria-hidden />
     </>
   )
