@@ -161,8 +161,8 @@ export function FolderStage({ limit, cols: colsProp, word = 'FOLDERS' }) {
     { scope: scene, dependencies: [ready, list.length] },
   )
 
-  if (cats.error) return <ErrorState error={cats.error} />
-  if (!ready) return <Loading label="Opening folders" />
+  if (cats.error || projects.error) return <ErrorState error={cats.error || projects.error} onRetry={() => { cats.reload(); projects.reload() }} />
+  if (!ready) return <Loading label="Opening folders" variant="cards" count={4} />
 
   return (
     <div className="fscene" ref={scene}>
