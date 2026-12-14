@@ -157,3 +157,15 @@ a:hover .lg-bar, .logo:hover .lg-bar { transform: translateX(4px); }
 a:hover .lg-dot, .logo:hover .lg-dot { animation: lg-pulse 0.8s ease; }
 @keyframes lg-pulse { 50% { transform: scale(1.5); } }
 @media (prefers-reduced-motion: reduce) { .logo.is-anim * { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; } }
+
+/* ═══ scrollbar in the site's colours ═══ */
+html { scrollbar-color: var(--pink) #0b0b0b; scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0b0b0b; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--pink), #c9606d);
+  border-radius: 99px;
+  border: 2px solid #0b0b0b;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--pink); border-width: 1px; }
+::-webkit-scrollbar-corner { background: #0b0b0b; }
