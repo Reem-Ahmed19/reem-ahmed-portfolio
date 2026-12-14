@@ -56,6 +56,7 @@ export function Menu({ open, onClose }) {
         .set(root.current, { autoAlpha: 1 })
         .fromTo(q('.mc-pink'), { yPercent: -100, borderBottomLeftRadius: '50% 40%', borderBottomRightRadius: '50% 40%' }, { yPercent: 0, borderBottomLeftRadius: '0% 0%', borderBottomRightRadius: '0% 0%', duration: 0.7, ease: 'power4.inOut' })
         .fromTo(q('.mc-black'), { yPercent: -100, borderBottomLeftRadius: '50% 40%', borderBottomRightRadius: '50% 40%' }, { yPercent: 0, borderBottomLeftRadius: '0% 0%', borderBottomRightRadius: '0% 0%', duration: 0.75, ease: 'power4.inOut' }, 0.12)
+        .fromTo(q('.m-mini'), { opacity: 0, y: -24, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: 'expo.out' }, 0.5)
         .fromTo(q('.mg-label'), { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.06 }, 0.55)
         .fromTo(q('.mt'), { yPercent: 120, rotateX: -80, opacity: 0 }, { yPercent: 0, rotateX: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.035 }, 0.55)
         .fromTo(q('.m-player'), { opacity: 0, scale: 0.6, rotate: -90 }, { opacity: 1, scale: 1, rotate: 0, duration: 1.1, ease: 'expo.out' }, 0.6)
@@ -110,11 +111,31 @@ export function Menu({ open, onClose }) {
       </div>
 
       <div className="m-inner">
+        {/* phone only: a small "now playing" player on top of the list */}
+        <div className="m-mini" aria-hidden>
+          <div className={`m-mini-disc ${hover ? 'is-fast' : ''}`}>
+            <span />
+          </div>
+          <div className="m-mini-txt">
+            <small>{hover ? '▶ Now playing' : '❚❚ You are on'}</small>
+            <b key={shown.to}>{shown.label}</b>
+            <span>
+              Track {pad(n)} / {pad(tracks.length)} · {shown.group}
+            </span>
+          </div>
+          <div className="m-mini-eq">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <i key={i} style={{ '--d': `${0.45 + i * 0.12}s` }} />
+            ))}
+          </div>
+        </div>
         <nav className="m-list" aria-label="All pages" onMouseLeave={() => setHover(null)}>
           {GROUPS.map((g, gi) => (
             <div key={g.key} className="mg">
               <p className="mg-label">
-                <span className="pink">SIDE {String.fromCharCode(65 + gi)}</span> · {g.label}
+                <span className="pink">SIDE {String.fromCharCode(65 + gi)}</span>
+                <span className="mg-sep"> · </span>
+                <span>{g.label}</span>
               </p>
               <ul>
                 {g.items.map((it) => {
@@ -138,6 +159,7 @@ export function Menu({ open, onClose }) {
                         <span className="mt-eq" aria-hidden>
                           <i /><i /><i /><i />
                         </span>
+                        <span className="mt-go" aria-hidden />
                       </NavLink>
                     </li>
                   )
