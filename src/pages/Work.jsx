@@ -5,6 +5,7 @@ import { useGSAP } from '@gsap/react'
 import { PageHead, ProjectCard, Loading, ErrorState, Empty, NextLink } from '../components/ui/bits'
 import { useData } from '../lib/useData'
 import { getProjects, getCategories, getTools } from '../lib/api'
+import { Head, StatBand, TagCloud, YearTrack, CoverDrift, CtaBand } from '../components/sections/Sections'
 
 function useDebounced(value, ms = 300) {
   const [v, setV] = useState(value)
@@ -35,6 +36,12 @@ export default function Work() {
   const cats = useData(getCategories, [])
   const tools = useData(getTools, [])
   const res = useData(() => getProjects({ search, category: cat, tool, sort }), [search, cat, tool, sort])
+  const allP = useData(() => getProjects(), []).data
+  const toolTags = useMemo(() => {
+    const c = {}
+    ;(allP || []).forEach((p) => (p.tools || []).forEach((t) => (c[t] = (c[t] || 0) + 1)))
+    return Object.entries(c).map(([name, n]) => ({ name, n })).sort((a, b) => a.name.localeCompare(b.name))
+  }, [allP])
   const accent = useMemo(() => Object.fromEntries((cats.data || []).map((c) => [c.slug, c.accent])), [cats.data])
 
   // animate the results in whenever they change
@@ -130,6 +137,50 @@ export default function Work() {
           </div>
         )}
       </section>
+      {allP && (
+        <>
+          <section className="section">
+            <Head n="01" label="The collection" />
+            <StatBand
+              items={[
+                { n: allP.length, label: 'Projects' },
+                { n: cats.data?.length || 0, label: 'Folders' },
+                { n: toolTags.length, label: 'Tools used' },
+                { n: allP.filter((p) => p.video_url).length, label: 'Screen recordings' },
+              ]}
+            />
+          </section>
+
+          <section className="section-wide">
+            <div className="section" style={{ paddingBottom: 30 }}>
+              <Head n="02" label="Featured" title="Start with these" />
+            </div>
+            <CoverDrift projects={allP.filter((p) => p.featured)} cats={cats.data} />
+          </section>
+
+          <section className="section">
+            <Head n="03" label="Toolbox" title="Browse by tool" />
+            <TagCloud tags={toolTags} to={(t) => `/work?tool=${encodeURIComponent(t)}`} />
+          </section>
+
+          <section className="section">
+            <Head n="04" label="Timeline" title="Year by year" />
+            <YearTrack
+              items={[...allP]
+                .sort((a, b) => b.year - a.year || a.sort - b.sort)
+                .map((p) => ({
+                  year: String(p.year),
+                  title: p.title,
+                  sub: p.role,
+                  img: p.cover_url,
+                  to: `/work/${p.slug}`,
+                  tag: cats.data?.find((c) => c.slug === p.category_slug)?.title,
+                }))}
+            />
+          </section>
+          <CtaBand title="Like what you see?" text="I’m open to internships and freelance projects." />
+        </>
+      )}
       <NextLink to="/folders" eyebrow="Browse by category ◖" title="Folders" />
     </div>
   )
