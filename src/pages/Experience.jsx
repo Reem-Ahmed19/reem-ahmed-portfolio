@@ -3,10 +3,20 @@ import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { PageHead, Loading, ErrorState, NextLink } from '../components/ui/bits'
 import { useData } from '../lib/useData'
-import { getExperience } from '../lib/api'
+import { getExperience, getEducation, getProfile } from '../lib/api'
+import { Link } from 'react-router-dom'
+import { Head, StatBand, NowBoard, BigLine, CtaBand } from '../components/sections/Sections'
+import { Reveal } from '../components/ui/motion'
 
 export default function Experience() {
   const { data, loading, error } = useData(getExperience, [])
+  const edu = useData(getEducation, []).data
+  const p = useData(getProfile, []).data
+  const degree = edu?.find((x) => x.kind === 'education')
+  const live = data?.filter((x) => /now|present/i.test(x.end_date || '')) || []
+  const orgs = new Set((data || []).map((x) => (x.company || '').split('·')[0].trim())).size
+  const firstYear = data?.length ? Math.min(...data.map((x) => +(String(x.start_date).match(/\d{4}/) || [9999])[0])) : 0
+  const years = firstYear && firstYear < 9999 ? new Date().getFullYear() - firstYear : 0
   const ref = useRef()
 
   // the timeline line draws itself as you scroll; each dot lights up when passed
@@ -65,6 +75,51 @@ export default function Experience() {
           </ol>
         )}
       </section>
+      {data && (
+        <section className="section">
+          <Head n="01" label="At a glance" />
+          <StatBand
+            items={[
+              { n: data.length, label: 'Roles' },
+              { n: orgs, label: 'Teams & clubs' },
+              { n: live.length, label: 'Still active today' },
+              { n: years, suffix: '+', label: years === 1 ? 'Year leading teams' : 'Years leading teams' },
+            ]}
+          />
+        </section>
+      )}
+
+      {live.length > 0 && (
+        <section className="section">
+          <Head n="02" label="Right now" title="Live at the moment" />
+          <NowBoard items={live.map((x) => ({ since: `Since ${x.start_date}`, title: x.role, sub: x.company }))} />
+        </section>
+      )}
+
+      <section className="section">
+        <BigLine text={p?.tagline} by="How I bring design into every role" />
+      </section>
+
+      {degree && (
+        <section className="section">
+          <Head n="03" label="Alongside" title="All while studying" />
+          <Reveal className="x-card x-split">
+            <div>
+              <span className="mono pink">{degree.year}</span>
+              <h3>{degree.title}</h3>
+              <p>{degree.place}</p>
+            </div>
+            <div>
+              <p>{degree.description}</p>
+              <p style={{ marginTop: 20 }}>
+                <Link to="/education" className="btn">See education →</Link>
+              </p>
+            </div>
+          </Reveal>
+        </section>
+      )}
+
+      <CtaBand title="Let’s build a team thing" text="I bring design, organisation and people skills to every project." />
       <NextLink to="/education" eyebrow="Next ◖" title="Education" />
     </div>
   )
