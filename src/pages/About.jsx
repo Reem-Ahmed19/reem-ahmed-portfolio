@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { PageHead, NextLink, Loading } from '../components/ui/bits'
+import { PageHead, NextLink, Loading, ErrorState } from '../components/ui/bits'
 import { ScrollWords, Reveal, ClipReveal, Parallax, SplitText } from '../components/ui/motion'
 import { Marquee } from '../components/ui/Marquee'
 import { useData } from '../lib/useData'
@@ -33,7 +33,7 @@ function Portrait({ src }) {
 }
 
 export default function About() {
-  const { data: p, loading } = useData(getProfile, [])
+  const { data: p, loading, error, reload } = useData(getProfile, [])
   const projects = useData(() => getProjects(), []).data
   const cats = useData(getCategories, []).data
   const exp = useData(getExperience, []).data
@@ -44,7 +44,12 @@ export default function About() {
   return (
     <div className="page">
       <PageHead pageKey="about" />
-      {loading && <Loading />}
+      {(loading || error) && (
+        <div className="section">
+          {loading && <Loading label="Loading about me" variant="split" />}
+          {error && <ErrorState error={error} onRetry={reload} />}
+        </div>
+      )}
       {p && (
         <>
           <section className="section about-grid">

@@ -9,7 +9,7 @@ import { Head, StatBand, NowBoard, BigLine, CtaBand } from '../components/sectio
 import { Reveal } from '../components/ui/motion'
 
 export default function Experience() {
-  const { data, loading, error } = useData(getExperience, [])
+  const { data, loading, error, reload } = useData(getExperience, [])
   const edu = useData(getEducation, []).data
   const p = useData(getProfile, []).data
   const degree = edu?.find((x) => x.kind === 'education')
@@ -52,8 +52,8 @@ export default function Experience() {
     <div className="page">
       <PageHead pageKey="experience" />
       <section className="section" ref={ref}>
-        {loading && <Loading />}
-        {error && <ErrorState error={error} />}
+        {loading && <Loading label="Loading experience" variant="list" count={3} />}
+        {error && <ErrorState error={error} onRetry={reload} />}
         {data && (
           <ol className="timeline">
             <span className="tl-line" aria-hidden>

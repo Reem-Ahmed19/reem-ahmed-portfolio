@@ -23,7 +23,7 @@ const WAYS = [
 ]
 
 export default function Services() {
-  const { data, loading, error } = useData(getServices, [])
+  const { data, loading, error, reload } = useData(getServices, [])
   const projects = useData(() => getProjects(), []).data
   const cats = useData(getCategories, []).data
   const prof = useData(getProfile, []).data
@@ -54,8 +54,8 @@ export default function Services() {
     <div className="page">
       <PageHead pageKey="services" />
       <section className="section" ref={ref}>
-        {loading && <Loading />}
-        {error && <ErrorState error={error} />}
+        {loading && <Loading label="Loading services" variant="list" count={5} />}
+        {error && <ErrorState error={error} onRetry={reload} />}
         <ul className="svc-list">
           {data?.map((s, i) => {
             const on = open === i

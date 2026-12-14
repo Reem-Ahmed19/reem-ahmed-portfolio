@@ -5,6 +5,7 @@ import { useGSAP } from '@gsap/react'
 import { PageHead, ProjectCard, Loading, ErrorState, Empty, NextLink } from '../components/ui/bits'
 import { useData } from '../lib/useData'
 import { getProjects, getCategories, getTools } from '../lib/api'
+import { StatusPill } from '../components/ui/Skeleton'
 import { Head, StatBand, TagCloud, YearTrack, CoverDrift, CtaBand } from '../components/sections/Sections'
 
 function useDebounced(value, ms = 300) {
@@ -126,11 +127,16 @@ export default function Work() {
       </section>
 
       <section className="section" ref={grid}>
-        {res.error && <ErrorState error={res.error} />}
-        {res.loading && !res.data && <Loading label="Loading projects" />}
-        {res.data?.length === 0 && <Empty>No disc matches “{search || 'that filter'}”. Try another word.</Empty>}
+        {res.error && <ErrorState error={res.error} onRetry={res.reload} />}
+        {res.loading && !res.data && <Loading label="Loading projects" variant="cards" count={6} />}
+        {res.refreshing && (
+          <div className="refresh-pill">
+            <StatusPill tone={res.slow ? 'amber' : 'pink'}>{res.slow ? 'Slow connection, updating…' : 'Updating results'}</StatusPill>
+          </div>
+        )}
+        {res.data?.length === 0 && !res.refreshing && <Empty>No disc matches “{search || 'that filter'}”. Try another word.</Empty>}
         {res.data?.length > 0 && (
-          <div className="grid">
+          <div className={`grid ${res.refreshing ? 'is-refreshing' : ''}`}>
             {res.data.map((p, i) => (
               <ProjectCard key={p.slug} project={p} index={i} accent={accent[p.category_slug]} />
             ))}

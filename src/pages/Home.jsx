@@ -99,8 +99,8 @@ export default function Home() {
 
       <section className="section">
         <SecHead n="02" label="Selected work" title="Things I’m proud of" link={{ to: '/work', label: 'All work' }} />
-        {featured.loading && <Loading />}
-        {featured.error && <ErrorState error={featured.error} />}
+        {featured.loading && <Loading label="Loading projects" variant="cards" count={3} />}
+        {featured.error && <ErrorState error={featured.error} onRetry={featured.reload} />}
         {featured.data && <FeaturedStack projects={featured.data} categories={cats.data} />}
       </section>
 

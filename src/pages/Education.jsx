@@ -72,7 +72,7 @@ function Lightbox({ item, onClose }) {
 }
 
 export default function Education() {
-  const { data, loading, error } = useData(getEducation, [])
+  const { data, loading, error, reload } = useData(getEducation, [])
   const [open, setOpen] = useState(null)
   const degrees = data?.filter((d) => d.kind === 'education') || []
   const certs = data?.filter((d) => d.kind === 'certificate') || []
@@ -80,8 +80,8 @@ export default function Education() {
   return (
     <div className="page">
       <PageHead pageKey="education" />
-      {loading && <Loading />}
-      {error && <ErrorState error={error} />}
+      {loading && <Loading label="Loading certificates" variant="cards" count={6} />}
+      {error && <ErrorState error={error} onRetry={reload} />}
       <section className="section">
         <Reveal className="edu-grid" stagger={0.1}>
           {degrees.map((d) => (

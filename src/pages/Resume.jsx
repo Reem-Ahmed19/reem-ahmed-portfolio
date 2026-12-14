@@ -1,4 +1,4 @@
-import { PageHead, Loading, NextLink } from '../components/ui/bits'
+import { PageHead, Loading, NextLink, ErrorState } from '../components/ui/bits'
 import { Reveal } from '../components/ui/motion'
 import { useData } from '../lib/useData'
 import { getProfile, getExperience, getEducation, getSkills, getProjects } from '../lib/api'
@@ -27,7 +27,11 @@ export default function Resume() {
           </button>
         </div>
       </PageHead>
-      {!p && <Loading />}
+      {!p && (
+        <div className="section">
+          {profile.error ? <ErrorState error={profile.error} onRetry={profile.reload} /> : <Loading label="Loading CV" variant="split" />}
+        </div>
+      )}
       {p && (
         <Reveal className="resume-sheet" y={60}>
           <div className="rs-head">

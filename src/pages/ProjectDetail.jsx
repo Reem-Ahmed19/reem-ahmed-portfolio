@@ -13,8 +13,8 @@ export default function ProjectDetail() {
   const all = useData(() => getProjects(), [])
   const cats = useData(getCategories, [])
 
-  if (proj.loading) return <div className="page"><Loading label="Loading project" /></div>
-  if (proj.error) return <div className="page"><ErrorState error={proj.error} /></div>
+  if (proj.loading) return <div className="page"><div className="section"><Loading label="Loading project" variant="split" /></div></div>
+  if (proj.error) return <div className="page"><div className="section"><ErrorState error={proj.error} onRetry={proj.reload} /></div></div>
   if (!proj.data) return <NotFound what="project" />
 
   const p = proj.data

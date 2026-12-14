@@ -51,8 +51,8 @@ export default function FolderDetail() {
     { scope: hero, dependencies: [ready, slug] },
   )
 
-  if (cat.loading || projects.loading) return <div className="page"><Loading label="Opening folder" /></div>
-  if (cat.error) return <div className="page"><ErrorState error={cat.error} /></div>
+  if (cat.loading || projects.loading) return <div className="page"><div className="section"><Loading label="Opening folder" variant="cards" count={3} /></div></div>
+  if (cat.error || projects.error) return <div className="page"><ErrorState error={cat.error || projects.error} onRetry={() => { cat.reload(); projects.reload() }} /></div>
   if (!cat.data) return <NotFound what="folder" />
 
   const c = cat.data

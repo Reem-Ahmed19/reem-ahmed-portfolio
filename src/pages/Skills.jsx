@@ -9,7 +9,7 @@ import { Head, ToolBars, TagCloud, CtaBand } from '../components/sections/Sectio
 import { Reveal } from '../components/ui/motion'
 
 export default function Skills() {
-  const { data, loading, error } = useData(getSkills, [])
+  const { data, loading, error, reload } = useData(getSkills, [])
   const projects = useData(() => getProjects(), []).data
   const cats = useData(getCategories, []).data
   const langs = (data || []).filter((s) => /arabic|english|french|german|spanish/i.test(s.name))
@@ -48,8 +48,8 @@ export default function Skills() {
       <PageHead pageKey="skills" />
       {data && <Marquee items={data.flatMap((s) => [s.name, '◖'])} speed={45} />}
       <section className="section sk-grid" ref={ref}>
-        {loading && <Loading />}
-        {error && <ErrorState error={error} />}
+        {loading && <Loading label="Loading skills" variant="cards" count={4} />}
+        {error && <ErrorState error={error} onRetry={reload} />}
         {groups.map(([group, list], gi) => (
           <article className="sk-card" key={group}>
             <header>

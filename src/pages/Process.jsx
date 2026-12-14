@@ -10,7 +10,7 @@ import { Reveal } from '../components/ui/motion'
 import { Cover } from '../components/ui/bits'
 
 export default function Process() {
-  const { data, loading, error } = useData(getProcess, [])
+  const { data, loading, error, reload } = useData(getProcess, [])
   const projects = useData(() => getProjects({ featured: true }), []).data
   const cats = useData(getCategories, []).data
   const [pick, setPick] = useState(0)
@@ -58,8 +58,8 @@ export default function Process() {
   return (
     <div className="page">
       <PageHead pageKey="process" />
-      {loading && <Loading />}
-      {error && <ErrorState error={error} />}
+      {loading && <Loading label="Loading process" variant="cards" count={3} />}
+      {error && <ErrorState error={error} onRetry={reload} />}
       {data && (
         <section className="h-scroll" ref={ref}>
           <div className="h-progress" aria-hidden><span /></div>
