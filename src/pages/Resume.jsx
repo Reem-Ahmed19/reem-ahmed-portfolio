@@ -1,7 +1,8 @@
 import { PageHead, Loading, NextLink } from '../components/ui/bits'
 import { Reveal } from '../components/ui/motion'
 import { useData } from '../lib/useData'
-import { getProfile, getExperience, getEducation, getSkills } from '../lib/api'
+import { getProfile, getExperience, getEducation, getSkills, getProjects } from '../lib/api'
+import { Head, StatBand, CtaBand } from '../components/sections/Sections'
 
 export default function Resume() {
   const profile = useData(getProfile, [])
@@ -9,6 +10,8 @@ export default function Resume() {
   const edu = useData(getEducation, [])
   const skills = useData(getSkills, [])
   const p = profile.data
+  const projects = useData(() => getProjects(), []).data
+  const langs = (skills.data || []).filter((s) => /arabic|english|french|german|spanish/i.test(s.name))
 
   return (
     <div className="page">
@@ -75,6 +78,51 @@ export default function Resume() {
           </div>
         </Reveal>
       )}
+      {p && (
+        <section className="section">
+          <Head n="01" label="The CV in numbers" />
+          <StatBand
+            items={[
+              { n: exp.data?.length || 0, label: 'Roles' },
+              { n: edu.data?.filter((x) => x.kind !== 'education').length || 0, label: 'Courses & awards' },
+              { n: skills.data?.length || 0, label: 'Skills listed' },
+              { n: projects?.length || 0, label: 'Portfolio projects' },
+            ]}
+          />
+        </section>
+      )}
+
+      {p && (
+        <section className="section">
+          <Head n="02" label="Quick facts" title="The essentials" />
+          <Reveal className="x-split" stagger={0.08}>
+            <div className="x-card">
+              <span className="mono pink">Based in</span>
+              <h3>{p.location}</h3>
+              <p>{p.availability}</p>
+            </div>
+            <div className="x-card">
+              <span className="mono pink">Languages</span>
+              <h3>{langs.map((l) => l.name).join(' & ') || 'Arabic & English'}</h3>
+              <p>{langs.map((l) => `${l.name}: ${l.level}`).join(' · ')}</p>
+            </div>
+          </Reveal>
+        </section>
+      )}
+
+      {p?.resume_url && (
+        <section className="section">
+          <Head n="03" label="The original" title="My CV as a PDF" />
+          <Reveal className="x-pdf">
+            <iframe src={`${p.resume_url}#view=FitH`} title="Reem Ahmed CV (PDF)" loading="lazy" />
+          </Reveal>
+          <p className="center" style={{ marginTop: 24 }}>
+            <a href={p.resume_url} className="btn btn-pink" download>Download PDF ↓</a>
+          </p>
+        </section>
+      )}
+
+      <CtaBand title="Like what you read?" text="Send me a message and I’ll reply within two days." />
       <NextLink to="/services" eyebrow="Next: How I work ◖" title="What I do" />
     </div>
   )
