@@ -1,0 +1,165 @@
+/* ═══════════════════════════════════════════════════════
+   Frosted glass folders
+   Sizes use container units (cqw) so a folder scales to any width.
+   ═══════════════════════════════════════════════════════ */
+
+.folder {
+  --back: rgba(239, 239, 239, 0.13);
+  --back-edge: rgba(255, 255, 255, 0.28);
+  --front: linear-gradient(170deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.12));
+  --ink: #f6f6f6;
+  --edge: rgba(255, 255, 255, 0.6);
+  position: relative;
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+  color: var(--ink);
+  transition: translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.f-body { position: relative; aspect-ratio: 1.32 / 1; perspective: 900px; }
+.f-body::after {
+  /* soft floor shadow */
+  content: ''; position: absolute; left: 8%; right: 8%; bottom: -6%; height: 12%;
+  background: radial-gradient(closest-side, rgba(255, 152, 162, 0.22), transparent);
+  filter: blur(6px); z-index: -1; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s;
+}
+
+.f-tab, .f-back { position: absolute; background: var(--back); box-shadow: inset 0 0 0 1px var(--back-edge); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.f-tab { box-shadow: inset 1px 1px 0 var(--back-edge), inset -1px 0 0 var(--back-edge); }
+.f-tab { left: 3%; top: 0; width: 38%; height: 18%; border-radius: 4.5cqw 4.5cqw 0 0; }
+.f-back { left: 3%; right: 3%; top: 6.5%; bottom: 7%; border-radius: 4.5cqw; }
+
+.f-files { position: absolute; inset: 0; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.f-file {
+  position: absolute; border-radius: 2.6cqw; overflow: hidden;
+  box-shadow: 0 1.2cqw 3cqw rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  transform: rotate(var(--r));
+  background-size: cover; background-position: center;
+}
+.f-chip {
+  position: absolute; top: 7%; left: 6%;
+  font-family: var(--label); font-size: 2.3cqw; line-height: 1; color: #fff; letter-spacing: 0.02em;
+  padding: 0.9cqw 2cqw 0.6cqw; border-radius: 99px; background: rgba(20, 20, 20, 0.45); backdrop-filter: blur(4px);
+}
+.f-doc { background: #fbfbfb; padding: 5% 6%; display: flex; flex-direction: column; gap: 6%; }
+.f-doc-row { display: flex; align-items: center; gap: 3cqw; }
+.f-doc-ico { width: 4.2cqw; height: 4.2cqw; border-radius: 1cqw; background: var(--pink, #ff98a2); flex: none; }
+.f-doc b { font-family: var(--label); font-weight: 400; font-size: 2.4cqw; color: #222; white-space: nowrap; letter-spacing: 0.03em; }
+.f-line { height: 1.6cqw; border-radius: 1cqw; background: #e7e7e7; width: 88%; }
+.f-line.short { width: 55%; }
+
+/* the glass pocket at the front */
+.f-front {
+  position: absolute; left: 0; right: 0; top: 38%; bottom: 0;
+  border-radius: 0 0 5cqw 5cqw;
+  background: var(--front);
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  box-shadow: inset 0 1px 0 var(--edge), inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+  transform-origin: 50% 100%;
+  transition: rotate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* wavy top edge: higher on the left, a soft step down on the right */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C0 3 2.5 1 7 1 L41 1 C47 1 48 9 55 9 L93 9 C97.5 9 100 11 100 16 L100 100 L0 100 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C0 3 2.5 1 7 1 L41 1 C47 1 48 9 55 9 L93 9 C97.5 9 100 11 100 16 L100 100 L0 100 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.f-glare {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 22%),
+    radial-gradient(60% 50% at 18% 0%, rgba(255, 255, 255, 0.35), transparent 70%);
+  mix-blend-mode: soft-light;
+}
+.f-info { position: absolute; left: 7%; bottom: 13%; display: flex; flex-direction: column; gap: 1.6cqw; }
+.f-title { font-family: var(--body); font-weight: 600; font-size: 6.2cqw; letter-spacing: -0.01em; line-height: 1; }
+.f-count { font-family: var(--label); font-size: 2.7cqw; opacity: 0.6; letter-spacing: 0.03em; }
+.f-dots { position: absolute; right: 7%; bottom: 14%; display: flex; gap: 1.4cqw; }
+.f-dots i { width: 2.6cqw; height: 2.6cqw; border-radius: 0.7cqw; background: currentColor; opacity: 0.22; transition: opacity 0.3s, transform 0.3s; }
+.f-dots i.on { opacity: 1; transform: scale(1.05); }
+
+/* ── variants (tuned for the dark silk background) ── */
+.folder.v-smoke { --back: rgba(20, 20, 20, 0.85); --back-edge: rgba(255, 255, 255, 0.12); --front: linear-gradient(180deg, rgba(70, 70, 70, 0.55), rgba(10, 10, 10, 0.8)); --edge: rgba(255, 255, 255, 0.22); }
+.folder.v-ribbed {
+  --back: rgba(239, 239, 239, 0.1);
+  --front:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.26) 0 1.1cqw, rgba(255, 255, 255, 0.03) 1.1cqw 2.5cqw),
+    rgba(255, 255, 255, 0.08);
+}
+.folder.v-ribbed .f-front { backdrop-filter: blur(5px) saturate(1.5); -webkit-backdrop-filter: blur(5px) saturate(1.5); }
+.folder.v-blush { --back: rgba(255, 152, 162, 0.3); --back-edge: rgba(255, 190, 197, 0.5); --front: linear-gradient(170deg, rgba(255, 152, 162, 0.62), rgba(255, 120, 136, 0.32)); --edge: rgba(255, 220, 224, 0.85); }
+
+/* ── interaction ── */
+/* hover uses the separate translate/rotate properties so it combines with the GSAP scroll transforms */
+a.folder:hover { translate: 0 -2.5cqw; }
+a.folder:hover .f-files { transform: translateY(-7%); }
+a.folder:hover .f-front { rotate: 1 0 0 9deg; box-shadow: inset 0 1px 0 var(--pink), inset 0 0 40px rgba(255, 152, 162, 0.25); }
+a.folder:hover .f-body::after { transform: scale(1.08); opacity: 0.8; }
+a.folder:focus-visible { outline: 2px solid var(--pink); outline-offset: 8px; border-radius: 6cqw; }
+
+/* ═════════ the folder scene (no panel, straight on the background) ═════════ */
+.fscene {
+  position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+  padding: 96px 0 40px; overflow: hidden;
+}
+.fscene-word {
+  position: absolute; top: 50%; left: 0; transform: translateY(-50%); white-space: nowrap; pointer-events: none;
+  font-family: var(--display); font-size: clamp(120px, 22vw, 340px); line-height: 1; text-transform: uppercase;
+  color: transparent; -webkit-text-stroke: 1px rgba(255, 152, 162, 0.12);
+}
+.fscene-word span { -webkit-text-stroke: 0; color: rgba(255, 152, 162, 0.15); font-size: .5em; vertical-align: middle; }
+.fscene-loose { position: absolute; inset: 0; pointer-events: none; }
+.loose {
+  position: absolute; display: inline-flex; align-items: center; gap: 8px; transform-origin: center;
+  font-family: var(--label); font-size: calc(12.2px * var(--s)); color: #fff; white-space: nowrap;
+  padding: calc(46px * var(--s)) calc(16px * var(--s)) calc(12px * var(--s));
+  width: calc(190px * var(--s)); border-radius: 14px; rotate: var(--r);
+  background: linear-gradient(140deg, #ff98a2, #ffe1e4 45%, #2a1215); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  animation: bob-float 7s ease-in-out infinite alternate; letter-spacing: 0.03em; }
+.loose:nth-child(2n) { animation-duration: 9s; animation-delay: -3s; }
+.loose.is-doc { background: #f4f4f4; color: #222; }
+.loose.is-doc i { width: calc(14px * var(--s)); height: calc(14px * var(--s)); border-radius: 4px; background: var(--pink); }
+@keyframes bob-float { to { translate: 0 -18px; } }
+
+.fscene-hud {
+  position: relative; z-index: 2; display: flex; align-items: center; gap: 18px; justify-content: space-between;
+  max-width: 1400px; width: 100%; margin: 6px auto 0; padding: 0 var(--pad); color: var(--silver);
+}
+.fscene-tip { color: var(--grey); }
+.fscene-hud b { color: var(--pink); font-weight: 400; }
+.fscene-bar { flex: 1; max-width: 360px; height: 2px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; }
+.fscene-bar span { display: block; height: 100%; background: var(--pink); transform: scaleX(0); transform-origin: left; }
+.fscene-hint { position: relative; z-index: 2; text-align: center; color: var(--grey); margin-top: 6px; }
+
+.stage-grid {
+  position: relative; z-index: 1; display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: clamp(34px, 5vw, 64px) clamp(22px, 4vw, 56px);
+  padding: clamp(30px, 4vw, 56px) clamp(22px, 5vw, 70px);
+  width: 100%; margin: 0 auto;
+}
+/* desktop: the whole scene fits one screen so it can be pinned while scrolling */
+@media (min-width: 821px) {
+  .stage-grid { max-width: calc(((100vh - 270px) / var(--rows, 2)) * 1.32 * var(--cols, 3) + (var(--cols, 3) - 1) * 56px + 140px); }
+}
+.stage-grid .folder { will-change: transform; }
+a.folder.is-full .f-dots i.on { animation: dotpop .4s ease; }
+@keyframes dotpop { 50% { transform: scale(1.5); } }
+
+/* folder hero on a category page */
+.folder-hero-stage { position: relative; padding: clamp(30px, 5vw, 70px); }
+.folder-hero-stage::before {
+  content: ''; position: absolute; inset: 8%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 152, 162, 0.35), transparent 70%); filter: blur(20px);
+}
+.folder-hero-stage::after {
+  content: ''; position: absolute; inset: 2%; border-radius: 50%; border: 1px dashed rgba(255, 152, 162, 0.3);
+  animation: spin 40s linear infinite; pointer-events: none;
+}
+
+@media (max-width: 820px) {
+  .stage-grid { --cols: 2 !important; }
+  .fscene { min-height: 0; padding-top: 30px; }
+  .loose { display: none; }
+}
+@media (max-width: 560px) {
+  .stage-grid { --cols: 1 !important; padding-inline: 12%; }
+  .fscene-bar, .fscene-tip { display: none; }
+}
