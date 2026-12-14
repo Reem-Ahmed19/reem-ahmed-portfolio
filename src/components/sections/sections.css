@@ -152,7 +152,7 @@ a.x-cloud-tag:hover { color: var(--pink); transform: translateY(-4px) rotate(-2d
 .x-link span:last-child { font-size: clamp(24px, 3vw, 44px); transition: transform .4s; }
 .x-link:hover { padding-left: 16px; color: var(--pink); }
 .x-link:hover span:last-child { transform: rotate(-45deg); }
-.x-link .x-link-mail { text-transform: none; font-family: var(--body); font-weight: 600; font-size: clamp(20px, 3.4vw, 52px); }
+.x-link .x-link-mail { font-size: clamp(18px, 3.3vw, 56px); word-break: break-all; }
 
 .x-steps { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; counter-reset: s; }
 .x-steps li { counter-increment: s; padding: 26px; border: 1px solid #222; border-radius: 18px; background: #0b0b0b; display: flex; flex-direction: column; gap: 10px; }
@@ -190,6 +190,7 @@ a.x-cloud-tag:hover { color: var(--pink); transform: translateY(-4px) rotate(-2d
   .x-walk-row { grid-template-columns: 1fr; gap: 8px; }
   .x-link { grid-template-columns: 1fr auto; }
   .x-link .mono { grid-column: 1 / -1; }
+  .x-link .x-link-mail { font-size: 4vw; }
   .x-pair { grid-template-columns: 1fr; }
   .x-pair a:last-child { text-align: left; align-items: flex-start; }
   .x-pdf iframe { height: 70vh; }
