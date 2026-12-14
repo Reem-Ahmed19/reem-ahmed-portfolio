@@ -4,6 +4,20 @@ import { Reveal, SplitText } from '../components/ui/motion'
 import { useData } from '../lib/useData'
 import { getEducation } from '../lib/api'
 import { lockScroll } from '../lib/lenis'
+import { Marquee } from '../components/ui/Marquee'
+import { Head, YearTrack, CtaBand } from '../components/sections/Sections'
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+/** "2023 to May 2027 (expected)" -> how far through the degree we are today */
+function degreeProgress(text) {
+  const years = (text || '').match(/\d{4}/g)
+  if (!years || years.length < 2) return null
+  const m = (text.toLowerCase().match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{4}\s*(\(|$)/) || [])[1]
+  const start = new Date(+years[0], 8, 1) // academic year starts in September
+  const end = new Date(+years[years.length - 1], m ? MONTHS.indexOf(m) : 5, 30)
+  const pct = Math.max(0, Math.min(100, ((Date.now() - start) / (end - start)) * 100))
+  return { pct: Math.round(pct), start: years[0], end: years[years.length - 1], year: Math.min(4, Math.floor((Date.now() - start) / 31557600000) + 1) }
+}
 
 // cards tilt towards the cursor
 function tilt(e) {
@@ -80,6 +94,26 @@ export default function Education() {
           ))}
         </Reveal>
       </section>
+      {degrees[0] && degreeProgress(degrees[0].year) && (() => {
+        const g = degreeProgress(degrees[0].year)
+        return (
+          <section className="section">
+            <Head n="00" label="Degree progress" />
+            <Reveal className="x-progress">
+              <span className="x-big-pct">{g.pct}%</span>
+              <p className="mono pink">Year {g.year} of 4 · graduating {g.end}</p>
+              <div className="x-progress-track">
+                <span className="x-progress-fill" style={{ width: `${g.pct}%` }} />
+              </div>
+              <div className="x-progress-marks">
+                <span>Started {g.start}</span>
+                <b>Today</b>
+                <span>Graduation {g.end}</span>
+              </div>
+            </Reveal>
+          </section>
+        )
+      })()}
       {certs.length > 0 && (
         <section className="section">
           <div className="sec-head">
@@ -112,7 +146,29 @@ export default function Education() {
           </Reveal>
         </section>
       )}
+      {certs.length + awards.length > 0 && (
+        <section className="section">
+          <Head n="03" label="Timeline" title="Learning, year by year" />
+          <YearTrack
+            items={[...certs, ...awards]
+              .map((d) => ({
+                year: ((d.year || '').match(/\d{4}/g) || ['']).slice(-1)[0],
+                title: d.title,
+                sub: d.place,
+                img: d.image_url,
+                tag: d.kind === 'award' ? 'Award' : 'Course',
+              }))
+              .sort((a, b) => b.year.localeCompare(a.year))}
+          />
+        </section>
+      )}
+      {data && (
+        <section className="section-wide">
+          <Marquee items={[...new Set(data.map((d) => (d.place || '').split('·').slice(-1)[0].trim()))].flatMap((x) => [x, '◖'])} speed={50} />
+        </section>
+      )}
       <Lightbox item={open} onClose={() => setOpen(null)} />
+      <CtaBand title="Always learning" text="Got a course, challenge or project I should try next? Tell me." label="Send me a message" />
       <NextLink to="/resume" eyebrow="Next ◖" title="Resume" />
     </div>
   )
