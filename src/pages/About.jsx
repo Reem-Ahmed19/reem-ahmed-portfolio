@@ -4,7 +4,8 @@ import { PageHead, NextLink, Loading } from '../components/ui/bits'
 import { ScrollWords, Reveal, ClipReveal, Parallax, SplitText } from '../components/ui/motion'
 import { Marquee } from '../components/ui/Marquee'
 import { useData } from '../lib/useData'
-import { getProfile } from '../lib/api'
+import { getProfile, getProjects, getCategories, getExperience, getEducation, getSkills } from '../lib/api'
+import { Head, StatBand, FolderTiles, CoverDrift, NowBoard, BigLine, CtaBand } from '../components/sections/Sections'
 
 const PRINCIPLES = [
   { t: 'Clarity first', d: 'If someone has to think about the interface, it isn’t done yet.' },
@@ -33,6 +34,13 @@ function Portrait({ src }) {
 
 export default function About() {
   const { data: p, loading } = useData(getProfile, [])
+  const projects = useData(() => getProjects(), []).data
+  const cats = useData(getCategories, []).data
+  const exp = useData(getExperience, []).data
+  const edu = useData(getEducation, []).data
+  const langs = (useData(getSkills, []).data || []).filter((s) => /arabic|english|french|german|spanish/i.test(s.name))
+  const featured = projects?.filter((x) => x.featured)
+  const certs = edu?.filter((x) => x.kind !== 'education').length || 0
   return (
     <div className="page">
       <PageHead pageKey="about" />
@@ -70,11 +78,65 @@ export default function About() {
             </Reveal>
           </section>
 
+          <section className="section">
+            <Head n="01" label="In numbers" />
+            <StatBand
+              items={[
+                { n: projects?.length || 0, label: 'Projects in this portfolio' },
+                { n: cats?.length || 0, label: 'Sides of my work' },
+                { n: certs, label: 'Certificates & awards' },
+                { n: exp?.length || 0, label: 'Student leadership roles' },
+              ]}
+            />
+          </section>
+
+          <section className="section">
+            <BigLine text={p.tagline} by={p.name} />
+          </section>
+
+          <section className="section">
+            <Head n="02" label="What I make" title="Four folders, one designer" />
+            <FolderTiles cats={cats} />
+          </section>
+
+          <section className="section-wide">
+            <div className="section" style={{ paddingBottom: 30 }}>
+              <Head n="03" label="Highlights" title="A few I’m proud of" />
+            </div>
+            <CoverDrift projects={featured?.length >= 4 ? featured : projects} cats={cats} />
+          </section>
+
+          <section className="section">
+            <Head n="04" label="Off the screen" title="What I’m doing right now" />
+            <NowBoard
+              items={exp
+                ?.filter((x) => /now|present/i.test(x.end_date || ''))
+                .map((x) => ({ since: `Since ${x.start_date}`, title: x.role, sub: x.company }))}
+            />
+          </section>
+
+          {langs.length > 0 && (
+            <section className="section">
+              <Head n="05" label="Languages" title="I speak" />
+              <div className="x-lang">
+                {langs.map((l) => (
+                  <Reveal key={l.name} className="x-lang-card">
+                    <span className="x-lang-word" lang={/arabic/i.test(l.name) ? 'ar' : 'en'}>
+                      {/arabic/i.test(l.name) ? 'العربية' : l.name}
+                    </span>
+                    <span className="mono pink">{l.name} · {l.level}</span>
+                  </Reveal>
+                ))}
+              </div>
+            </section>
+          )}
+
           <section className="section about-links">
             <Link to="/resume" className="btn btn-pink">Read my resume</Link>
             <Link to="/experience" className="btn">Experience</Link>
             <Link to="/education" className="btn">Education</Link>
           </section>
+          <CtaBand title="Want to work together?" text={p.availability} />
           <NextLink to="/skills" eyebrow="Next ◖" title="Skills & tools" />
         </>
       )}
