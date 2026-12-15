@@ -26,6 +26,34 @@ export function SmoothScroll() {
     }
   }, [])
 
+  // content that loads late (project lists, images, text from Supabase) makes the page taller.
+  // When that happens, re-measure every scroll animation so pinned scenes start in the right place
+  // instead of covering the sections above them.
+  useEffect(() => {
+    const main = document.getElementById('main')
+    if (!main || typeof ResizeObserver === 'undefined') return
+    let last = main.offsetHeight
+    let timer
+    const onRefresh = () => (last = main.offsetHeight)
+    ScrollTrigger.addEventListener('refresh', onRefresh)
+    const ro = new ResizeObserver(() => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        const h = main.offsetHeight
+        if (Math.abs(h - last) > 2) {
+          last = h
+          ScrollTrigger.refresh()
+        }
+      }, 200)
+    })
+    ro.observe(main)
+    return () => {
+      ro.disconnect()
+      clearTimeout(timer)
+      ScrollTrigger.removeEventListener('refresh', onRefresh)
+    }
+  }, [])
+
   // every new page starts at the top
   useEffect(() => {
     scroller.lenis?.scrollTo(0, { immediate: true, force: true })
