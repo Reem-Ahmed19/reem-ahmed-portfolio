@@ -11,6 +11,8 @@ import { Loading } from './components/ui/bits'
 import { ErrorCard } from './components/ui/Skeleton'
 import { ConnectionBar } from './components/layout/ConnectionBar'
 import { usePathTitle } from './lib/useTitle'
+import { HoverFX } from './components/layout/HoverFX'
+import './components/layout/hovers.css'
 // fonts are bundled with the site (no Google Fonts request)
 import '@fontsource/poppins/400.css'
 import '@fontsource/poppins/500.css'
@@ -77,6 +79,7 @@ function Layout() {
       <Footer />
       <PageTransition />
       <Cursor />
+      <HoverFX />
       <ConnectionBar />
       <div className="grain" aria-hidden />
     </>
