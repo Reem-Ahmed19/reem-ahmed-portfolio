@@ -101,15 +101,22 @@ export default function ProjectDetail() {
       {p.tools?.length > 0 && (
         <section className="section">
           <Head n="◖" label="Made with" title="Tools on this project" />
-          <Reveal className="x-cloud" stagger={0.05}>
-            {p.tools.map((t) => (
-              <Link key={t} to={`/work?tool=${encodeURIComponent(t)}`} className="x-cloud-tag" style={{ fontSize: '2.2rem' }} data-cursor="Filter">
-                {t}
-                <sup className="mono">{list.filter((x) => x.tools?.includes(t)).length}</sup>
-              </Link>
-            ))}
+          <p className="x-note x-tools-note">Click a tool to see every project I made with it.</p>
+          <Reveal className="x-tools" stagger={0.06} y={24}>
+            {p.tools.map((t, i) => {
+              const n = list.filter((x) => x.tools?.includes(t)).length
+              return (
+                <Link key={t} to={`/work?tool=${encodeURIComponent(t)}`} className="x-tool" data-cursor="Filter">
+                  <span className="x-tool-i mono">{String(i + 1).padStart(2, '0')}</span>
+                  <strong className="x-tool-name">{t}</strong>
+                  <span className="x-tool-count mono">
+                    {n} {n === 1 ? 'project' : 'projects'}
+                  </span>
+                  <span className="x-tool-go" aria-hidden>→</span>
+                </Link>
+              )
+            })}
           </Reveal>
-          <p className="x-note" style={{ marginTop: 18 }}>The small number shows how many of my projects use that tool. Click one to see them.</p>
         </section>
       )}
 
