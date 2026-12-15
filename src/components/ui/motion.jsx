@@ -80,6 +80,7 @@ export function Reveal({ children, as: Tag = 'div', className = '', y = 50, dela
     () => {
       if (reduced()) return
       const targets = stagger ? ref.current.children : ref.current
+      if (stagger && !targets.length) return // nothing inside yet (e.g. an empty list)
       gsap.from(targets, {
         y,
         opacity: 0,
