@@ -148,14 +148,14 @@ export default function Contact() {
           </div>
           <div className="form-row">
             <Field id="name" label="Your name *" error={touched.name && errors.name}>
-              <input id="name" value={v.name} onChange={change('name')} onBlur={blur('name')} autoComplete="name" {...aria('name')} />
+              <input id="name" name="name" value={v.name} onChange={change('name')} onBlur={blur('name')} autoComplete="name" {...aria('name')} />
             </Field>
             <Field id="email" label="Email *" error={touched.email && errors.email}>
-              <input id="email" type="email" value={v.email} onChange={change('email')} onBlur={blur('email')} autoComplete="email" {...aria('email')} />
+              <input id="email" name="email" type="email" value={v.email} onChange={change('email')} onBlur={blur('email')} autoComplete="email" {...aria('email')} />
             </Field>
           </div>
           <Field id="subject" label="Subject" error={touched.subject && errors.subject}>
-            <input id="subject" value={v.subject} onChange={change('subject')} onBlur={blur('subject')} {...aria('subject')} />
+            <input id="subject" name="subject" value={v.subject} onChange={change('subject')} onBlur={blur('subject')} {...aria('subject')} />
           </Field>
           <Field
             id="message"
@@ -163,7 +163,7 @@ export default function Contact() {
             error={touched.message && errors.message}
             count={<span className="count">{v.message.length}/3000</span>}
           >
-            <textarea id="message" rows={6} value={v.message} onChange={change('message')} onBlur={blur('message')} {...aria('message')} />
+            <textarea id="message" name="message" rows={6} value={v.message} onChange={change('message')} onBlur={blur('message')} {...aria('message')} />
           </Field>
           {/* honeypot, hidden from people, bots fill it in */}
           <input className="hp" tabIndex={-1} autoComplete="off" value={v.website} onChange={change('website')} aria-hidden />

@@ -29,7 +29,9 @@ export default function Skills() {
   useGSAP(
     () => {
       gsap.utils.toArray('.sk-card').forEach((card) => {
-        gsap.from(card.querySelectorAll('.sk-item'), {
+        const items = card.querySelectorAll('.sk-item')
+        if (!items.length) return
+        gsap.from(items, {
           y: 24,
           opacity: 0,
           scale: 0.9,

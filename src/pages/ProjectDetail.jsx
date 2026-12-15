@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Cover, Loading, ErrorState, NextLink } from '../components/ui/bits'
 import { SplitText, Reveal, Parallax, ClipReveal } from '../components/ui/motion'
 import { useData } from '../lib/useData'
+import { useTitle } from '../lib/useTitle'
 import { getProjectBySlug, getProjects, getCategories } from '../lib/api'
 import NotFound from './NotFound'
 import { Head, MiniProjects } from '../components/sections/Sections'
@@ -12,6 +13,7 @@ export default function ProjectDetail() {
   const proj = useData(() => getProjectBySlug(slug), [slug])
   const all = useData(() => getProjects(), [])
   const cats = useData(getCategories, [])
+  useTitle(proj.loading ? 'Loading project' : proj.data ? proj.data.title : 'Project not found', proj.data?.summary)
 
   if (proj.loading) return <div className="page"><div className="section"><Loading label="Loading project" variant="split" /></div></div>
   if (proj.error) return <div className="page"><div className="section"><ErrorState error={proj.error} onRetry={proj.reload} /></div></div>

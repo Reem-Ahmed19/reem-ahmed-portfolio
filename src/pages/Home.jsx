@@ -84,6 +84,7 @@ export default function Home() {
 
   return (
     <>
+      <h1 className="sr-only">Reem Ahmed, UI/UX designer and front-end developer</h1>
       <HeroDesk />
 
       <section className="section intro">

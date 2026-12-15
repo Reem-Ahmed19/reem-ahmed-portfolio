@@ -9,6 +9,7 @@ import { Breadcrumb } from '../components/layout/SubNav'
 import { Folder } from '../components/folder/Folder'
 import { Script } from '../components/ui/Script'
 import { useData } from '../lib/useData'
+import { useTitle } from '../lib/useTitle'
 import { getCategoryBySlug, getProjects, getCategories } from '../lib/api'
 import NotFound from './NotFound'
 
@@ -18,6 +19,7 @@ export default function FolderDetail() {
   const cat = useData(() => getCategoryBySlug(slug), [slug])
   const projects = useData(() => getProjects({ category: slug }), [slug])
   const all = useData(getCategories, [])
+  useTitle(cat.loading ? 'Loading folder' : cat.data ? `${cat.data.title.length > 2 && cat.data.title === cat.data.title.toUpperCase() ? cat.data.title[0] + cat.data.title.slice(1).toLowerCase() : cat.data.title} folder` : 'Folder not found', cat.data?.description || cat.data?.intro)
   const hero = useRef()
   const ready = !!(cat.data && projects.data)
 
@@ -48,7 +50,7 @@ export default function FolderDetail() {
       mm.add('(max-width: 1000px)', () => build(false))
       return () => mm.revert()
     },
-    { scope: hero, dependencies: [ready, slug] },
+    { scope: ready ? hero : undefined, dependencies: [ready, slug] },
   )
 
   if (cat.loading || projects.loading) return <div className="page"><div className="section"><Loading label="Opening folder" variant="cards" count={3} /></div></div>
