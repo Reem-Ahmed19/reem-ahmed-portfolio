@@ -10,6 +10,7 @@ import { SilkBackground } from './components/layout/SilkBackground'
 import { Loading } from './components/ui/bits'
 import { ErrorCard } from './components/ui/Skeleton'
 import { ConnectionBar } from './components/layout/ConnectionBar'
+import { usePathTitle } from './lib/useTitle'
 // fonts are bundled with the site (no Google Fonts request)
 import '@fontsource/poppins/400.css'
 import '@fontsource/poppins/500.css'
@@ -60,6 +61,7 @@ class PageBoundary extends Component {
 
 function Layout() {
   const { pathname } = useLocation()
+  usePathTitle(pathname)
   return (
     <>
       <SmoothScroll />

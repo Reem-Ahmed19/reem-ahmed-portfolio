@@ -291,7 +291,7 @@ select {
 .cat-title { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(52px, 9vw, 150px); line-height: .95; color: var(--a); }
 .folder-hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(30px, 5vw, 70px); align-items: center; padding: clamp(20px, 4vw, 50px) var(--pad) 10px; max-width: 1400px; margin: 0 auto; }
 .folder-hero-text .result-count { margin-top: 28px; }
-.folder-hero-stage { padding: clamp(40px, 6vw, 80px) clamp(30px, 6vw, 90px); }
+.folder-hero-stage { padding: clamp(40px, 6vw, 80px) clamp(30px, 6vw, 90px); overflow: clip; overflow-clip-margin: 40px; }
 .folder-hero-inner { position: relative; max-width: 520px; margin: 0 auto; }
 
 /* ── project detail ── */
