@@ -16,4 +16,9 @@ RewriteRule ^ index.html [L]
   ExpiresByType image/webp "access plus 1 month"
   ExpiresByType video/mp4 "access plus 1 month"
   ExpiresByType font/woff2 "access plus 1 year"
+  # js and css file names change on every build, so browsers can keep them for a long time
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 month"
 </IfModule>
