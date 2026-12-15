@@ -1,0 +1,88 @@
+/* ═══════════ creative hovers (mouse / trackpad only: html.has-fx) ═══════════
+   HoverFX.jsx feeds the cursor position in as --mx/--my (fill) and --gx/--gy (tilt light). */
+
+/* ── 1. liquid fill: buttons, pills and chips fill from where the cursor enters ── */
+.has-fx :is(.btn, .chip, .pill, .subnav-tab, .pj-chips a, .m-home, .pj-lb-btn, .pj-lb-close, .x-tool-go) {
+  position: relative; overflow: hidden; isolation: isolate;
+  transition: color .35s, border-color .35s, background-color .35s, translate .35s cubic-bezier(.2,.8,.2,1), transform .25s;
+}
+.has-fx :is(.btn, .chip, .pill, .subnav-tab, .pj-chips a, .m-home, .pj-lb-btn, .pj-lb-close)::before {
+  content: ''; position: absolute; z-index: -1; left: var(--mx, 50%); top: var(--my, 50%);
+  width: var(--fx-d, 260px); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: var(--fx-fill, var(--pink)); transform: translate(-50%, -50%) scale(0);
+  transition: transform .55s cubic-bezier(.2,.8,.2,1);
+}
+.has-fx :is(.btn, .chip, .pill, .subnav-tab, .pj-chips a, .m-home, .pj-lb-btn, .pj-lb-close):hover::before { transform: translate(-50%, -50%) scale(1); }
+.has-fx :is(.btn, .chip, .pill, .subnav-tab, .pj-chips a, .pj-lb-btn, .pj-lb-close):hover { color: #0a0a0a; border-color: var(--pink); }
+/* already-pink buttons fill with black and turn their text pink */
+.has-fx :is(.btn-pink, .m-home, .chip.is-on, .pill.is-active, .subnav-tab.is-on) { --fx-fill: #0a0a0a; }
+.has-fx :is(.btn-pink, .m-home, .chip.is-on, .pill.is-active, .subnav-tab.is-on):hover { color: var(--pink); }
+.has-fx .x-cta-btn { --fx-fill: #0a0a0a; }
+.has-fx .x-cta-btn:hover { color: var(--pink); background: transparent; }
+.has-fx .btn:hover { transform: none; }
+.has-fx .chip:hover small { color: #5a2a30; }
+/* button text gives a little "kick" while the fill lands */
+.has-fx .btn:hover { letter-spacing: .06em; }
+.has-fx .btn { transition: color .35s, border-color .35s, letter-spacing .45s cubic-bezier(.2,.8,.2,1), translate .35s cubic-bezier(.2,.8,.2,1); }
+.has-fx :is(.btn, .chip, .pill):active { scale: .96; }
+
+/* ── 2. 3D tilt + moving light for image cards ── */
+.has-fx :is(.pcard-media, .x-drift-card .cover, .x-mini .cover, .pj-frame, .x-tool, .pj-fact, .pj-next-art) {
+  transition: rotate .6s cubic-bezier(.2,.8,.2,1), border-color .3s, border-radius .5s, box-shadow .4s, transform .35s cubic-bezier(.2,.8,.2,1);
+  will-change: rotate;
+}
+.has-fx .fx-tilt { transition: rotate .12s linear, border-color .3s, border-radius .5s, box-shadow .4s, transform .35s cubic-bezier(.2,.8,.2,1); }
+.has-fx :is(.pcard-media, .x-drift-card .cover, .x-mini .cover, .pj-frame) { position: relative; }
+.has-fx :is(.pcard-media, .x-drift-card .cover, .x-mini .cover, .pj-frame)::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.28), rgba(255,152,162,.12) 22%, transparent 50%);
+  mix-blend-mode: soft-light; opacity: 0; transition: opacity .4s;
+}
+.has-fx .fx-on::after { opacity: 1; }
+.has-fx .fx-on { box-shadow: 0 30px 60px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(255,152,162,.35); }
+/* the light inside the tool cards follows the cursor */
+.has-fx .x-tool::before { background: radial-gradient(circle at var(--gx, 30%) var(--gy, 20%), rgba(255,152,162,.22), transparent 55%); }
+.has-fx .x-tool:hover { transform: none; }
+/* the dashed ring in the brief tiles spins toward you */
+.has-fx .pj-fact::after { transition: transform .8s cubic-bezier(.2,.8,.2,1), border-color .4s; }
+.has-fx .pj-fact:hover::after { transform: rotate(120deg) scale(1.35); border-color: var(--pink); }
+.has-fx .pj-fact:hover { border-color: rgba(255,152,162,.5); }
+
+/* project cards: tags hop up one after another */
+.has-fx .pcard .tags li { transition: transform .35s cubic-bezier(.3,1.6,.5,1), border-color .3s, color .3s; }
+.has-fx .pcard:hover .tags li { transform: translateY(-3px); border-color: var(--pink); color: var(--white); }
+.has-fx .pcard:hover .tags li:nth-child(2) { transition-delay: .05s; }
+.has-fx .pcard:hover .tags li:nth-child(3) { transition-delay: .1s; }
+.has-fx .pcard-meta h3 { transition: color .3s, letter-spacing .5s cubic-bezier(.2,.8,.2,1); }
+.has-fx .pcard:hover .pcard-meta h3 { color: var(--pink); letter-spacing: .02em; }
+
+/* ── 3. text links: underline draws in from the left, leaves to the right ── */
+.has-fx :is(.footer-links a, .footer-mail, .back, .pj-prev, .sec-link, .contact-mail, .pj-hero-text .back, .x-note a, .prose a, p a) {
+  background: linear-gradient(currentColor, currentColor) no-repeat right 100% / 0% 1px;
+  transition: background-size .45s cubic-bezier(.7,0,.2,1), color .3s, padding .3s;
+  padding-bottom: 2px;
+}
+.has-fx :is(.footer-links a, .footer-mail, .back, .pj-prev, .sec-link, .contact-mail, .pj-hero-text .back, .x-note a, .prose a, p a):hover {
+  background-position: left 100%; background-size: 100% 1px;
+}
+.has-fx .footer-links a:hover { padding-left: 0; }
+
+/* arrows inside links slide in their direction */
+.has-fx :is(.back, .pj-prev) { display: inline-block; }
+
+/* big footer "let's talk": letters wave */
+.has-fx .footer-cta { transition: color .3s, letter-spacing .7s cubic-bezier(.2,.8,.2,1); }
+.has-fx .footer-cta:hover { letter-spacing: .04em; }
+
+/* ── 4. little extras ── */
+/* menu button: the ring spins up */
+.has-fx .menu-btn { transition: translate .35s cubic-bezier(.2,.8,.2,1), border-color .3s; }
+/* footer "back to top" */
+.has-fx .footer-bottom button { transition: translate .35s cubic-bezier(.2,.8,.2,1), color .3s; }
+.has-fx .footer-bottom button:hover { color: var(--pink); }
+/* "next track" disc: tilts as well as spins */
+.has-fx .pj-next-art.fx-on { box-shadow: 0 40px 80px rgba(0,0,0,.7), 0 0 0 10px rgba(255,152,162,.12); }
+
+@media (prefers-reduced-motion: reduce) {
+  .has-fx *::before, .has-fx *::after { transition-duration: .01s !important; }
+}
