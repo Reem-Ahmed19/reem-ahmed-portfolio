@@ -233,7 +233,7 @@ export function TagCloud({ tags, to }) {
         const size = 1.5 + (t.n / max) * 2.6
         const Tag = to ? Link : 'span'
         return (
-          <Tag key={t.name} to={to?.(t.name)} className="x-cloud-tag" style={{ fontSize: `${size}rem` }}>
+          <Tag key={t.name} to={to?.(t.name)} className="x-cloud-tag" style={{ fontSize: `clamp(1.2rem, ${(size * 2.3).toFixed(2)}vw, ${size}rem)` }}>
             {t.name}
             <sup className="mono">{t.n}</sup>
           </Tag>
