@@ -17,12 +17,7 @@ export default function Resume() {
     <div className="page">
       <PageHead pageKey="resume">
         <div className="resume-actions">
-          {p?.resume_url && (
-            <a href={p.resume_url} className="btn btn-pink" download>
-              Download PDF ↓
-            </a>
-          )}
-          <button className="btn" onClick={() => window.print()}>
+          <button className="btn btn-pink" onClick={() => window.print()}>
             Print this page
           </button>
         </div>
@@ -111,18 +106,6 @@ export default function Resume() {
               <p>{langs.map((l) => `${l.name}: ${l.level}`).join(' · ')}</p>
             </div>
           </Reveal>
-        </section>
-      )}
-
-      {p?.resume_url && (
-        <section className="section">
-          <Head n="03" label="The original" title="My CV as a PDF" />
-          <Reveal className="x-pdf">
-            <iframe src={`${p.resume_url}#view=FitH`} title="Reem Ahmed CV (PDF)" loading="lazy" />
-          </Reveal>
-          <p className="center" style={{ marginTop: 24 }}>
-            <a href={p.resume_url} className="btn btn-pink" download>Download PDF ↓</a>
-          </p>
         </section>
       )}
 

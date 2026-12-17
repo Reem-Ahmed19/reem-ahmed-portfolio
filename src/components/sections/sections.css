@@ -160,8 +160,6 @@ a.x-cloud-tag:hover { color: var(--pink); transform: translateY(-4px) rotate(-2d
 .x-steps strong { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 24px; line-height: 1; }
 .x-steps span { color: var(--silver); line-height: 1.5; }
 
-.x-pdf { border-radius: 20px; overflow: hidden; border: 1px solid #222; background: #111; }
-.x-pdf iframe { display: block; width: 100%; height: min(90vh, 1100px); border: 0; background: #fff; }
 
 .x-proof { display: flex; flex-direction: column; gap: clamp(30px, 5vw, 64px); }
 .x-proof-row { display: grid; grid-template-columns: minmax(180px, 320px) 1fr; gap: clamp(18px, 4vw, 56px); border-top: 1px solid #222; padding-top: 24px; }
@@ -193,8 +191,7 @@ a.x-cloud-tag:hover { color: var(--pink); transform: translateY(-4px) rotate(-2d
   .x-link .x-link-mail { font-size: 4vw; }
   .x-pair { grid-template-columns: 1fr; }
   .x-pair a:last-child { text-align: left; align-items: flex-start; }
-  .x-pdf iframe { height: 70vh; }
-}
+  }
 .x-cta .marquee .pink { color: var(--black); opacity: .5; }
 .x-bigline .scroll-words { margin: 0; }
 .x-note { color: var(--silver); margin: -20px 0 26px; max-width: 620px; }

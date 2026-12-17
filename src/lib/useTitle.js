@@ -15,7 +15,7 @@ export const PAGE_TITLES = {
   '/experience': ['Experience', 'Where Reem has worked and led: roles, clubs and teams.'],
   '/education': ['Education', 'Reem’s degree, courses and certificates.'],
   '/process': ['My process', 'How a project goes from research to a shipped interface.'],
-  '/resume': ['Resume', 'Reem Ahmed’s résumé: view it here or download the PDF.'],
+  '/resume': ['Resume', 'Reem Ahmed’s résumé: everything on one page, ready to print.'],
   '/contact': ['Contact', 'Say hello: send Reem a message about a project or a role.'],
 }
 

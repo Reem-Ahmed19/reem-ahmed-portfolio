@@ -16,7 +16,6 @@ export const profile = {
   email: 'reemahmedsalman48@gmail.com',
   availability: 'Graduating May 2027 · open to internships & freelance',
   portrait_url: null, // add your photo from the dashboard, or put it in public/about/ and write '/about/portrait.jpg'
-  resume_url: '/resume.pdf',
   socials: [
     { label: 'Behance', url: 'https://www.behance.net/reemahmedsalman48' },
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/reemahmed48' },
@@ -33,7 +32,7 @@ export const pages = [
   { key: 'skills', eyebrow: 'About me · 02', title: 'Skills & tools.', intro: 'The craft and the software I lean on every day.' },
   { key: 'experience', eyebrow: 'About me · 03', title: 'Where I’ve been.', intro: 'Roles, internships and projects that shaped how I work.' },
   { key: 'education', eyebrow: 'About me · 04', title: 'Always learning.', intro: 'Degree, courses and certificates.' },
-  { key: 'resume', eyebrow: 'About me · 05', title: 'The short version.', intro: 'Everything on one page. Download the PDF if you prefer.' },
+  { key: 'resume', eyebrow: 'About me · 05', title: 'The short version.', intro: 'Everything on one page, ready to print.' },
   // How I work
   { key: 'services', eyebrow: 'How I work · 01', title: 'What I do.', intro: 'From the first sticky note to the final pixel, and the code behind it.' },
   { key: 'process', eyebrow: 'How I work · 02', title: 'My process.', intro: 'Five steps I repeat on every project. Scroll sideways.' },
