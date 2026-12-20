@@ -173,7 +173,7 @@ export function Menu({ open, onClose }) {
           <div className="m-player">
             <div className={`m-disc ${hover ? 'is-fast' : ''}`}>
               <span className="m-disc-label">
-                <Logo size={30} animate={false} className="m-disc-logo" />
+                <Logo size={24} animate={false} className="m-disc-logo" />
                 <b>{shown.label}</b>
                 <small>TRACK {pad(n)}</small>
               </span>

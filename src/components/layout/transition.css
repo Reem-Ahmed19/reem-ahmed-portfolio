@@ -32,7 +32,8 @@
   background: radial-gradient(circle, transparent 0 26%, var(--pink) 26.5%);
 }
 .pt-disc-logo { color: #0a0a0a; transform: translateY(-62%); }
-.pt-disc-logo .lg-shine, .pt-disc-logo .lg-dot, .pt-disc-logo .lg-bar { display: none; }
+.pt-disc-logo { --logo-fill: #0a0a0a; }
+.pt-disc-logo .lg-glint { display: none; }
 .pt-disc-label b { font-family: var(--label); font-size: clamp(8px, 1vw, 12px); font-weight: 600; letter-spacing: 0.1em; color: #0a0a0a; transform: translateY(-190%); }
 
 .pt-text { position: relative; min-width: 0; }

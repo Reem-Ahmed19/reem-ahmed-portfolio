@@ -141,24 +141,19 @@ kbd {
 
 /* ═════════ logo ═════════ */
 .logo { display: inline-flex; align-items: center; gap: calc(var(--logo-h) * 0.32); color: var(--white); line-height: 1; }
-.logo-mark { height: var(--logo-h); width: auto; overflow: visible; }
+.logo-mark { height: var(--logo-h); width: auto; overflow: visible; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .logo-name { display: flex; flex-direction: column; gap: 3px; font-family: var(--body); font-weight: 600; font-size: calc(var(--logo-h) * 0.3); letter-spacing: 0.2em; }
-.lg-shine { transform-box: view-box; transform-origin: 50px 40px; transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.lg-bar { transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.lg-dot { transform-box: view-box; transform-origin: 50px 40px; }
-/* draws itself in on load */
-.logo.is-anim .lg-stem, .logo.is-anim .lg-ring, .logo.is-anim .lg-leg { stroke-dasharray: 1; stroke-dashoffset: 1; animation: lg-draw 1.1s cubic-bezier(0.6, 0, 0.2, 1) forwards; }
-.logo.is-anim .lg-ring { animation-delay: 0.15s; }
-.logo.is-anim .lg-leg { animation-delay: 0.3s; }
-.logo.is-anim .lg-shine, .logo.is-anim .lg-dot, .logo.is-anim .lg-bar { opacity: 0; animation: lg-pop 0.5s ease forwards 0.9s; }
+.lg-shape { fill: var(--logo-fill, var(--pink)); stroke: var(--logo-fill, var(--pink)); stroke-width: 0; }
+.lg-glint { opacity: 0; transform: skewX(-20deg); }
+/* draws its outline in on load, then fills */
+.logo.is-anim .lg-shape { fill-opacity: 0; stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: lg-draw 1.1s cubic-bezier(0.6, 0, 0.2, 1) forwards, lg-fill 0.5s ease forwards 0.95s; }
 @keyframes lg-draw { to { stroke-dashoffset: 0; } }
-@keyframes lg-pop { to { opacity: 1; } }
-/* hover: the disc spins, the bar slides */
-a:hover .lg-shine, .logo:hover .lg-shine { transform: rotate(360deg); }
-a:hover .lg-bar, .logo:hover .lg-bar { transform: translateX(4px); }
-a:hover .lg-dot, .logo:hover .lg-dot { animation: lg-pulse 0.8s ease; }
-@keyframes lg-pulse { 50% { transform: scale(1.5); } }
-@media (prefers-reduced-motion: reduce) { .logo.is-anim * { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; } }
+@keyframes lg-fill { to { fill-opacity: 1; stroke-width: 0; } }
+/* hover: the mark tilts and a light sweep passes over it */
+a:hover .logo-mark, .logo:hover .logo-mark { transform: rotate(-6deg) scale(1.06); }
+a:hover .lg-glint, .logo:hover .lg-glint { animation: lg-glint 0.9s ease; }
+@keyframes lg-glint { 0% { opacity: .55; transform: translateX(0) skewX(-20deg); } 100% { opacity: .55; transform: translateX(260px) skewX(-20deg); } }
+@media (prefers-reduced-motion: reduce) { .logo.is-anim * { animation: none !important; stroke-dashoffset: 0 !important; fill-opacity: 1 !important; stroke-width: 0 !important; } .logo-mark { transition: none; } }
 
 /* ═══ scrollbar in the site's colours ═══ */
 html { scrollbar-color: var(--pink) #0b0b0b; scrollbar-width: thin; }
