@@ -244,10 +244,10 @@ export function makeLabelTexture(text, { w = 512, h = 128, bg = null, fg = PALET
   return toTexture(c)
 }
 
-/* ── RA logo badge on the computer's front ─────────────── */
+/* ── logo badge on the computer's front ─────────────── */
 export function makeBrandTexture() {
   const [c, g] = canvas(512, 96)
-  drawLogo(g, 8, 14, 68, '#8b857c')
+  drawLogo(g, 14, 14, 68, '#c98b92')
   g.fillStyle = '#8b857c'
   g.font = `600 34px ${FONTS.label}`
   g.textBaseline = 'middle'

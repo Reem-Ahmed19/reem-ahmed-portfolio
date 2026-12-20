@@ -1,36 +1,22 @@
 import { PALETTE, FONTS } from '../theme'
+import { LOGO_D } from '../components/ui/Logo'
 
 // Everything shown on the CRT is drawn here with the 2D canvas API.
 // Edit the text in this file to change what the little OS says.
 
 export const SCREEN_PX = { w: 1024, h: 786 }
 
-// the RA monogram (same paths as components/ui/Logo.jsx), drawn with canvas
-const LOGO = {
-  stroke: ['M19 21 V97', 'M28 40 A22 22 0 1 0 72 40 A22 22 0 1 0 28 40', 'M52 64 L72 97 L104 14 L136 97'].map((d) => new Path2D(d)),
-  shine: new Path2D('M50 18 A22 22 0 0 1 70.67 32.48'),
-  bar: new Path2D('M88 70 H120'),
-}
-export function drawLogo(g, x, y, h, color = '#EFEFEF') {
-  const s = h / 120
+// the logo mark (same shape as components/ui/Logo.jsx), drawn with canvas
+const LOGO_SHAPE = new Path2D(LOGO_D)
+// the mark's box inside its own coordinates: x 41..186, y 41..189
+export function drawLogo(g, x, y, h, color = PALETTE.pink) {
+  const s = h / 148
   g.save()
   g.translate(x, y)
   g.scale(s, s)
-  g.lineCap = 'round'
-  g.lineJoin = 'round'
-  g.lineWidth = 18
-  g.strokeStyle = color
-  LOGO.stroke.forEach((p) => g.stroke(p))
-  g.strokeStyle = PALETTE.pink
-  g.lineCap = 'butt'
-  g.stroke(LOGO.shine)
-  g.lineCap = 'round'
-  g.lineWidth = 11
-  g.stroke(LOGO.bar)
-  g.fillStyle = PALETTE.pink
-  g.beginPath()
-  g.arc(50, 40, 5, 0, Math.PI * 2)
-  g.fill()
+  g.translate(-41, -41)
+  g.fillStyle = color
+  g.fill(LOGO_SHAPE)
   g.restore()
 }
 
@@ -71,7 +57,7 @@ function menuBar(g, W) {
   g.fillStyle = '#000'
   g.fillRect(0, 40, W, 3)
   g.font = `500 21px ${FONTS.label}`
-  drawLogo(g, 14, 8, 26, '#000')
+  drawLogo(g, 16, 7, 27, PALETTE.pink)
   g.fillStyle = '#000'
   g.fillText('File   Edit   View   Disc   Help', 62, 30)
   const d = new Date()
@@ -208,7 +194,7 @@ export function drawScreen(g, s) {
     g.strokeRect(x, y, bw, bh)
     g.strokeRect(x + 8, y + 8, bw - 16, bh - 16)
     // the logo
-    drawLogo(g, x + 28, y + 26, 46, '#111')
+    drawLogo(g, x + 30, y + 24, 48, PALETTE.pink)
     g.fillStyle = '#000'
     fit(g, "Welcome to Reem's Desk.", 28, FONTS.label, bw - 130)
     g.fillText("Welcome to Reem's Desk.", x + 96, y + 62)
