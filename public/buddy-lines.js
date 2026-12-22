@@ -34,7 +34,7 @@ export const LINES = {
     'Press a button. They really go down.',
     'Throw me. I land well.',
     'She has a business card you can scan. I climb out of it.',
-    'There is a cat in the VR room. We are friends.',
+    'In the VR room I am as tall as a chair. Come see.',
     'Listen, map, sketch, polish, build. That is how she works. Then a nap.',
     'If someone has to think about the interface, it is not done yet. She says that.',
     'Pink and black. My idea. Fine, her idea.',
