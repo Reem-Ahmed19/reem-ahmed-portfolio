@@ -383,6 +383,12 @@ document.addEventListener('click', (e) => {
 const moved = () => { const path = clean(location.pathname); if (path === here) return; here = path; if (!busy && !calm.matches && !document.hidden) change(path, null, null) }
 for (const m of ['pushState', 'replaceState']) { const real = history[m]; history[m] = function (...a) { const r = real.apply(this, a); moved(); return r } }
 addEventListener('popstate', moved)
+// the character can ask for a page too (see buddy.js)
+addEventListener('change-page', (e) => {
+  const path = clean(e.detail); if (busy || path === clean(location.pathname)) return
+  const open = () => { here = path; history.pushState({ usr: null, key: Math.random().toString(36).slice(2, 10), idx: (history.state?.idx ?? 0) + 1 }, '', path); dispatchEvent(new PopStateEvent('popstate', { state: history.state })) }
+  calm.matches ? open() : change(path, null, open)
+})
 // 3. in a hurry? a tap or a key speeds it up
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (busy) fast = 2.6 }, { passive: true })
 document.fonts?.load('40px Milany').catch(() => {})
