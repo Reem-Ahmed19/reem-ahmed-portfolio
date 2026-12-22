@@ -1,0 +1,86 @@
+/* Keyboard-key buttons, the same keys as on the AR business card (ar.reemahmed47.com).
+   Portfolio and VR page.  Loaded after the site's own styles. Change the colours or depth here and every button follows. */
+:root {
+  --key-ink: #0b0a0a;
+  --key-pink: #ff98a2; --key-pink-side: #a94f5b; --key-pink-rim: #ffc3c9;
+  --key-white: #f6efee; --key-white-side: #a8989a; --key-white-rim: #ffffff;
+  --key-dark: #2a2224; --key-dark-side: #6b3740; --key-dark-rim: #5b484f;
+}
+/* every key */
+:root:root:root:root :where(.btn, .chip, .pill, .menu-btn, .nav-link, .subnav-tab, .pj-chips a, .pj-lb-btn, .pj-lb-close, .lightbox-x, .search-clear, .toast button, .drop-menu button, .m-home, .m-socials a, .footer-bottom button, .sec-link, .back, .pj-prev, .svc-body a, .footer-links.inline a, .contact-side li a, .rail-cd, .vr-btn, .selects select, .rs-links a) {
+  --top: var(--key-dark); --side: var(--key-dark-side); --rim: var(--key-dark-rim); --txt: var(--key-pink); --d: 4px; --r: 11px;
+  position: relative; isolation: isolate; overflow: visible; border: 0; border-radius: var(--r);
+  background: var(--top); color: var(--txt); backdrop-filter: none; translate: none !important;
+  font-family: 'Poppins', system-ui, sans-serif; font-weight: 600; letter-spacing: 0; text-transform: none; text-decoration: none; line-height: 1.15;
+  box-shadow: 0 var(--d) 0 var(--side), 0 0 0 2px var(--key-ink), 0 var(--d) 0 2px var(--key-ink);
+  margin-bottom: calc(var(--d) + 2px);
+  transition: transform .16s cubic-bezier(.3,1.7,.5,1), box-shadow .16s cubic-bezier(.3,1.7,.5,1), background-color .2s, color .2s;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+/* the light line on top of the cap */
+:root:root:root:root :where(.btn, .chip, .pill, .menu-btn, .nav-link, .subnav-tab, .pj-chips a, .pj-lb-btn, .pj-lb-close, .lightbox-x, .search-clear, .toast button, .drop-menu button, .m-home, .m-socials a, .footer-bottom button, .sec-link, .back, .pj-prev, .svc-body a, .footer-links.inline a, .contact-side li a, .rail-cd, .vr-btn, .selects select, .rs-links a)::before {
+  content: ''; position: absolute; z-index: -1; inset: 3px 4px 4px; left: 4px; top: 3px; width: auto; height: auto; aspect-ratio: auto; border-radius: calc(var(--r) - 3px);
+  background: none; opacity: 1; transform: none; pointer-events: none; transition: none; animation: none;
+  box-shadow: inset 0 1.5px 0 var(--rim), inset 0 -1.5px 0 color-mix(in srgb, var(--side) 45%, transparent);
+}
+/* three sizes */
+:root:root:root:root :where(.btn, .vr-btn) { --d: 7px; --r: 16px; }
+:root:root:root:root :where(.search-clear, .toast button, .pj-chips a, .m-socials a) { --d: 3px; --r: 8px; }
+/* three colours: pink = main thing or chosen, white = second, dark = the rest */
+:root:root:root:root :where(.btn, .vr-btn, .menu-btn, .pill.is-active, .pj-lb-btn, .pj-lb-close, .lightbox-x) { --top: var(--key-white); --side: var(--key-white-side); --rim: var(--key-white-rim); --txt: var(--key-ink); }
+:root:root:root:root :where(.btn-pink, .vr-btn.is-pink, .vr-pill-pink, .chip.is-on, .subnav-tab.is-on, .nav-link.active, .nav-item.is-hover .nav-link, .menu-btn.is-open, .m-home, .drop-menu button.is-on) { --top: var(--key-pink); --side: var(--key-pink-side); --rim: var(--key-pink-rim); --txt: var(--key-ink); }
+/* down it goes */
+@media (hover: hover) { :root:root:root:root :where(.btn, .chip, .pill, .menu-btn, .nav-link, .subnav-tab, .pj-chips a, .pj-lb-btn, .pj-lb-close, .lightbox-x, .search-clear, .toast button, .drop-menu button, .m-home, .m-socials a, .footer-bottom button, .sec-link, .back, .pj-prev, .svc-body a, .footer-links.inline a, .contact-side li a, .rail-cd, .vr-btn, .selects select, .rs-links a):not(:disabled):hover { background: color-mix(in srgb, var(--top) 88%, #fff); color: var(--txt); transform: translateY(-1px); letter-spacing: 0; box-shadow: 0 calc(var(--d) + 1px) 0 var(--side), 0 0 0 2px var(--key-ink), 0 calc(var(--d) + 1px) 0 2px var(--key-ink); } }
+:root:root:root:root :where(.btn, .chip, .pill, .menu-btn, .nav-link, .subnav-tab, .pj-chips a, .pj-lb-btn, .pj-lb-close, .lightbox-x, .search-clear, .toast button, .drop-menu button, .m-home, .m-socials a, .footer-bottom button, .sec-link, .back, .pj-prev, .svc-body a, .footer-links.inline a, .contact-side li a, .rail-cd, .vr-btn, .selects select, .rs-links a):not(:disabled):active { transform: translateY(calc(var(--d) - 1px)) !important; scale: none; box-shadow: 0 1px 0 var(--side), 0 0 0 2px var(--key-ink), 0 1px 0 2px var(--key-ink); transition-duration: .05s; }
+:root:root:root:root :where(.btn, .chip, .pill, .menu-btn, .nav-link, .subnav-tab, .pj-chips a, .pj-lb-btn, .pj-lb-close, .lightbox-x, .search-clear, .toast button, .drop-menu button, .m-home, .m-socials a, .footer-bottom button, .sec-link, .back, .pj-prev, .svc-body a, .footer-links.inline a, .contact-side li a, .rail-cd, .vr-btn, .selects select, .rs-links a):disabled { opacity: .45; cursor: not-allowed; }
+:root:root:root:root :where(.btn, .chip, .pill, .menu-btn, .nav-link, .subnav-tab, .pj-chips a, .pj-lb-btn, .pj-lb-close, .lightbox-x, .search-clear, .toast button, .drop-menu button, .m-home, .m-socials a, .footer-bottom button, .sec-link, .back, .pj-prev, .svc-body a, .footer-links.inline a, .contact-side li a, .rail-cd, .vr-btn, .selects select, .rs-links a):focus-visible { outline: 3px solid var(--key-pink); outline-offset: calc(var(--d) + 3px); }
+/* the little logo that lives on the keys (keys.js) */
+.key-pet { position: fixed; left: 0; top: 0; width: 36px; height: 37px; z-index: 9000; pointer-events: none; will-change: transform; }
+.key-pet svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.key-bit { position: fixed; width: 14px; height: 14px; z-index: 9000; pointer-events: none; fill: currentColor; }
+@media print { .key-pet { display: none; } }
+
+/* ── fitting the keys into each place ── */
+:root:root:root:root .btn { padding: 14px 22px 15px; font-size: 15px; text-align: center; }
+:root:root:root:root .btn.submit { padding: 18px 32px 20px; font-size: 20px; --r: 20px; --d: 9px; }
+:root:root:root:root .vr-btn { padding: 17px 28px 19px; font-size: 16px; }
+:root:root:root:root .chip { padding: 9px 14px 10px; font-size: 13px; }
+:root:root:root:root .chip small { color: inherit; opacity: .6; font-size: 12px; }
+:root:root:root:root .pill { padding: 9px 14px 10px; font-size: 13.5px; }
+:root:root:root:root .chips { gap: 9px 10px; }
+:root:root:root:root .pj-chips { gap: 7px 9px; }
+:root:root:root:root .pj-chips a { padding: 6px 11px 7px; font-size: 12.5px; }
+:root:root:root:root .m-socials a { padding: 7px 12px 8px; font-size: 13px; }
+:root:root:root:root .m-home { padding: 10px 16px 11px; }
+:root:root:root:root .m-socials { padding: 3px 3px 0; }
+/* top bar: a little keyboard */
+:root:root:root:root .site-nav { gap: 9px; padding: 7px 9px 5px; border-radius: 18px; background: #100d0e; border: 0; box-shadow: inset 0 0 0 1.5px #2b2224; }
+:root:root:root:root .nav-puck { display: none; }
+:root:root:root:root .nav-link { padding: 8px 14px 9px; font-size: 13.5px; }
+:root:root:root:root .nav-link .nav-side { border-color: currentColor; color: inherit; background: none; opacity: .8; }
+:root:root:root:root .nav-link .nav-spin { background: radial-gradient(circle, var(--key-pink) 0 22%, #0a0a0a 25%); box-shadow: none; }
+:root:root:root:root .menu-btn { padding: 6px 8px 7px 16px; --d: 5px; --r: 14px; }
+:root:root:root:root .menu-btn-txt { font-family: inherit; text-transform: none; letter-spacing: 0; font-size: 14.5px; }
+/* page tabs */
+:root:root:root:root .subnav-inner { gap: 9px; padding: 8px 10px 5px; border-radius: 17px; background: #100d0e; border: 0; box-shadow: inset 0 0 0 1.5px #2b2224; }
+:root:root:root:root .subnav-tab { padding: 8px 13px 9px; font-size: 13.5px; }
+:root:root:root:root .subnav-tab .mono, :root:root:root:root .subnav-tab.is-on .mono { color: inherit; opacity: .6; font-size: 13px; }
+/* hero category list */
+:root:root:root:root .drop-menu { display: grid; gap: 4px; padding: 9px 9px 5px; }
+:root:root:root:root .drop-menu button { padding: 10px 13px 11px; font-size: 13.5px; }
+/* small round ones become square keys */
+:root:root:root:root :is(.pj-lb-btn, .pj-lb-close, .lightbox-x) { position: absolute; display: grid; place-items: center; --r: 14px; --d: 6px; margin: 0; }
+:root:root:root:root .pj-lb-btn { translate: 0 -50% !important; }
+:root:root:root:root :is(.search-clear, .toast button) { width: 34px; height: 32px; flex: none; display: grid; place-items: center; font-size: 13px; }
+:root:root:root:root .footer-bottom button { padding: 8px 13px 9px; font-size: 13px; }
+/* links that act as buttons */
+:root:root:root:root :is(.sec-link, .back, .pj-prev, .svc-body a, .footer-links.inline a, .contact-side li a) { display: inline-block; padding: 8px 13px 9px; font-size: 13.5px; background-image: none; }
+:root:root:root:root .back { margin-bottom: 26px; }
+:root:root:root:root .svc-body a { justify-self: start; align-self: flex-start; margin-left: 2px; }
+:root:root:root:root .footer-links.inline { gap: 8px 11px; padding: 3px 2px 0; }
+:root:root:root:root .rs-links a { display: inline-block; padding: 6px 11px 7px; font-size: 12.5px; --d: 3px; --r: 8px; }
+:root:root:root:root .selects select { appearance: none; padding: 9px 34px 10px 13px; font-size: 13px; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--key-pink) 50%), linear-gradient(-45deg, transparent 50%, var(--key-pink) 50%); background-size: 6px 6px; background-position: right 18px center, right 12px center; background-repeat: no-repeat; box-shadow: inset 0 1.5px 0 var(--rim), 0 var(--d) 0 var(--side), 0 0 0 2px var(--key-ink), 0 var(--d) 0 2px var(--key-ink); }
+/* the call-to-action strip is pink already, so its key is white */
+:root:root:root:root .x-cta-btn { --top: var(--key-white); --side: var(--key-white-side); --rim: #fff; --txt: var(--key-ink); }
+@media (max-width: 820px) { :root:root:root:root .footer-bottom button { align-self: flex-start; } :root:root:root:root .rail-cd { padding: 9px 15px 10px 11px; --d: 5px; --r: 14px; --txt: var(--white); } :root:root:root:root .case-actions .btn { padding: 14px; } :root:root:root:root .m-socials a { flex: none; } }
+@media print { :root:root:root:root :is(.btn, .rs-links a) { box-shadow: none; } }
