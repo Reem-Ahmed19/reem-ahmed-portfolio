@@ -5,7 +5,6 @@ import { Header } from './components/layout/Header'
 import { Footer } from './components/layout/Footer'
 import { Cursor } from './components/layout/Cursor'
 import { SmoothScroll } from './components/layout/SmoothScroll'
-import { PageTransition } from './components/layout/PageTransition'
 import { SilkBackground } from './components/layout/SilkBackground'
 import { Loading } from './components/ui/bits'
 import { ErrorCard } from './components/ui/Skeleton'
@@ -77,7 +76,6 @@ function Layout() {
         </PageBoundary>
       </main>
       <Footer />
-      <PageTransition />
       <Cursor />
       <HoverFX />
       <ConnectionBar />
