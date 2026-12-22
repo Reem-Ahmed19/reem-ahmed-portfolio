@@ -305,6 +305,7 @@ function frame(now) {
   } else if (mode === 'walk') {
     const v = (hold > 3 ? 420 : 105) * (small() ? 0.8 : 1), d = walkTo - x; face = Math.sign(d) || face; x += Math.sign(d) * Math.min(Math.abs(d), v * dt); y = F
     if (Math.abs(d) < 2) mode = 'sit'
+  } else if (mode === 'jump' && host && !host.isConnected) { vx = vy = 0; fall() // what it was jumping to is gone
   } else if (mode === 'jump') {
     jump.t = Math.min(1, jump.t + dt / jump.dur); const [tx, ty] = seat(), k = jump.t
     x = jump.x0 + (tx - jump.x0) * k; y = jump.y0 + (ty - jump.y0) * k - 4 * jump.h * k * (1 - k); rot = jump.flip * 360 * (k * k * (3 - 2 * k)) * face
