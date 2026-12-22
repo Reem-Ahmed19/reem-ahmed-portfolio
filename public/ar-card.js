@@ -60,7 +60,7 @@ el.innerHTML = `<style>${css}</style>
   </div>
   <div class="arc-stage"><div class="arc-card">
     <div class="arc-clip"><div class="arc-pal">${face}</div></div>
-    <img src="${AR}/img/card.jpg" width="1400" height="800" loading="lazy" alt="Reem Ahmed's business card with a QR code that opens the AR experience">
+    <img src="${AR}/img/card.jpg?v=2" width="1400" height="800" loading="lazy" alt="Reem Ahmed's business card with a QR code that opens the AR experience">
     <i class="arc-ring"></i><i class="arc-ring"></i><i class="arc-ring"></i>
     <span class="arc-script" aria-hidden="true"><svg viewBox="0 0 46 52" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M44 44C24 48 9 34 10 6M3 15 10 5l9 8"/></svg>${TEXT.script}</span>
   </div></div>
