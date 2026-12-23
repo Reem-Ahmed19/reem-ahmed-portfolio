@@ -4,7 +4,7 @@
   can be clicked, picked up and thrown. It wears something different on every page.
 */
 // (asked for again every hour, so edited words show up on their own)
-const { LINES } = await import(`./buddy-lines.js?${Math.floor(Date.now() / 3.6e6)}`)
+const { LINES } = await import(`./buddy-lines.js?v4-${Math.floor(Date.now() / 3.6e6)}`)
 
 const MARK = 'M75.209 45.0423C69.4462 45.0825 63.3279 45.0938 57.2779 45.076C50.6228 45.0565 45.1854 50.416 45.1589 57.0711L45 96.9295L69.1577 96.8747C72.4692 96.8595 82.2972 96.1432 84.5215 98.25C85.6 99.2848 86.2165 100.71 86.2312 102.205C86.2692 105.299 81.5 110 76.5 113L67.4314 117.462C53.6986 124.22 45 138.195 45 153.5C45 153.5 45.0022 175.082 45 185.05H65.2485C68.1419 185.011 72.0754 185.003 75.4497 185.001C77.2551 185 78.9902 184.302 80.2934 183.053L90.153 173.601L112.979 150.727C114.82 148.881 121.423 141.974 123.027 140.856C123.987 140.18 125.163 139.884 126.329 140.024C127.485 140.172 128.52 140.812 129.171 141.779C130.72 144.036 130.202 155.452 130.201 158.836L130.236 185.06L136.71 185.033L182 185L181.907 168.983C181.902 163.873 182.244 157.143 180.942 152.359C179.744 148.083 177.444 144.196 174.277 141.086C167.549 134.367 159.628 133.357 150.588 133.638C147.471 133.735 140.29 134.303 137.939 132.314C133.628 128.668 139.768 123.913 142.368 121.317L162.117 101.618C173.092 90.6795 185.822 81.4517 180.879 63.6592C177.922 53.0167 168.047 45.4745 157.007 45.1415C146.934 44.994 136.817 45.114 126.734 45.0995L75.209 45.0423Z'
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -102,13 +102,14 @@ function places() {
   return out
 }
 function hop(el, f = 0.5, h = 0) {
+  if (show) return
   asleep = false; host = el; hx = f
   const [tx, ty] = seat(), d = Math.hypot(tx - x, ty - y)
   if (calm) { mode = 'sit'; return }
   jump = { x0: x, y0: y, t: 0, dur: clamp(0.34 + d / 1500, 0.4, 0.95), h: h || clamp(d * 0.22, 40, 170) + Math.max(0, y - ty) * 0.12, flip: d > 420 && Math.random() < 0.5 ? 1 : 0 }
   face = Math.sign(tx - x) || face; sv -= 7; mode = 'jump'
 }
-function walk(to) { host = null; asleep = false; walkTo = clamp(to, S * 0.72, innerWidth - S * 0.72); if (calm) { x = walkTo; return } mode = 'walk' }
+function walk(to) { if (show) return; host = null; asleep = false; walkTo = clamp(to, S * 0.72, innerWidth - S * 0.72); if (calm) { x = walkTo; return } mode = 'walk' }
 function fall() { host = null; mode = 'fall'; if (Math.abs(vx) < 1) vx = (Math.random() - 0.5) * 60 }
 
 /* ── talking ── */
@@ -117,7 +118,7 @@ const fresh = (list) => { const l = (Array.isArray(list) ? list : [list]).filter
 const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')
 /** how: 2 = answer to the person (always), 1 = reaction, 0 = just chatting */
 function speak(text, how = 0, options) {
-  if (!text || mode === 'out' || (quiet && how < 2)) return false
+  if (!text || mode === 'out' || (quiet && how < 2) || (show && how < 2)) return false
   const now = performance.now()
   if (say.classList.contains('menu') && how < 2 && (how === 0 || now < menuAt + 2500)) return false
   if (how === 0 && (now < talkEnd + 6000 || typing() || document.hidden)) return false
@@ -155,14 +156,36 @@ function go(path) {
 const seen = new Set() // projects that really exist, collected from the links on the pages
 const collect = () => $$('a[href^="/work/"]').forEach((a) => seen.add(a.getAttribute('href').split(/[?#]/)[0]))
 
-/* ── tricks ── */
-const copies = (n) => { for (let i = 0; i < n; i++) { const c = body.cloneNode(true); c.removeAttribute('data-cursor'); c.tabIndex = -1; c.setAttribute('aria-hidden', 'true'); c.style.pointerEvents = 'none'; document.body.append(c); const d = (i - (n - 1) / 2) * S * 1.25 || S, X = x - S / 2, Y = y - S; c.animate([{ transform: `translate(${X}px,${Y}px)` }, { transform: `translate(${X + d * 0.5}px,${Y - 130}px) rotate(${d}deg)`, offset: 0.25, easing: 'ease-in' }, { transform: `translate(${X + d}px,${Y}px)`, offset: 0.45 }, { transform: `translate(${X + d}px,${Y - 34}px) scaleX(1.05)`, offset: 0.58 }, { transform: `translate(${X + d}px,${Y}px)`, offset: 0.7 }, { transform: `translate(${X}px,${Y}px)` }], { duration: 2100, easing: 'ease-out' }).onfinish = () => c.remove() } }
-const TRICKS = [
-  async () => { for (const t of [2.6, 2.6, 5]) { big = t; sv += 9; await wait(t === 5 ? 900 : 260) } big = 1; sv -= 9 }, // BIG
-  async () => { happy = 2.4; copies(4); vyHop(); await wait(1500) },
-  async () => { spin = 3; vyHop(420); happy = 2; await wait(1100) },
-  async () => { const h = x; fall(); await wait(700); walk(x > innerWidth / 2 ? S : innerWidth - S); hold = 6; await wait(2600); walk(h) }, // a lap around the floor
-]
+/* ── tricks ── they live in buddy-tricks.js, loaded when the first one is asked for */
+const mark = $('path', body), CALM = ['juggle', 'shapes', 'hat'] // the ones it may do by itself
+let show = null, lastTrick = '', deck = []
+async function trick(name) {
+  if (show || calm) return void speak(calm ? LINES.talk.still?.[0] : '', 2)
+  show = { A: {}, tick() {}, stop() {}, soon: true }
+  const lib = await import('./buddy-tricks.js?v=1').catch(() => null)
+  if (!lib || !show || mode === 'out' || mode === 'drag') { show = null; return }
+  if (!name) { if (!deck.length) deck = Object.keys(lib.TRICKS).filter((k) => k !== lastTrick).sort(() => Math.random() - 0.5); name = deck.pop() }
+  lastTrick = name; deck = deck.filter((k) => k !== name)
+  shush(); asleep = false; host = null; over = null; hopY = hopV = spin = 0; happy = 0; walkTo = x
+  const A = { x, y, rot: 0, big: 1, sx: 1, sy: 1, o: '50% 100%', hide: false, joy: false, look: null, eye: [0, 0] }
+  const st = lib.makeStage({ A, S, body, path: mark, mark: MARK, floor, say: LINES.talk.tricks, speak, wear: (h) => (wear.innerHTML = h) })
+  st.A = A; show = st; mode = 'trick'; eyes.style.visibility = ''
+  try {
+    if (y < floor() - 6) { const y0 = y; await st.run(120 + Math.sqrt(floor() - y0) * 17, (k) => { A.y = y0 + (floor() - y0) * k * k }); await st.land() }
+    await lib.TRICKS[name](st); await st.size(1, 220)
+  } catch (e) { if (e !== 'stop') console.warn('[buddy]', e) }
+  if (show !== st) return
+  endShow(); happy = 1.6; speak(fresh(LINES.talk.tricks?.after?.[name]) || pick(LINES.talk.done || ['Thank you.']), 2)
+}
+/** the trick is over, or somebody grabbed it or went to another page */
+function endShow() {
+  if (!show) return
+  const st = show; show = null; st.stop(); if (st.soon) return
+  x = clamp(st.A.x, S / 2, innerWidth - S / 2); y = clamp(st.A.y, -S, floor()); big = 1; rot = 0; vx = vy = 0; dress(); mark.setAttribute('fill', '#ff98a2')
+  nextIdea = performance.now() + 9000; hold = 0; if (mode === 'trick') mode = 'fall'
+}
+function dress() { const w = forPage(CLOSET, page()); wear.innerHTML = WEAR[w] || ''; eyes.style.visibility = w === 'visor' ? 'hidden' : '' }
+function tricks() { const T = LINES.talk.tricks; if (!T) return trick(); speak(pick(T.ask), 2, [...Object.entries(T.names).map(([k, label], i) => [label, () => trick(k), i % 2]), ['Surprise me', () => trick()]]) }
 let hopY = 0, hopV = 0
 const vyHop = (v = 330) => { hopV = v }
 function confetti(el) {
@@ -182,10 +205,9 @@ function talk() {
   collect()
   const who = (i = 0) => speak(T.who[i], 2, i < T.who.length - 1 ? [['And?', () => who(i + 1)], ['Got it', () => {}, 1]] : [['Write to her', () => go('/contact')], ['Got it', () => {}, 1]])
   const show = async () => { speak(pick(T.show), 2); const all = [...seen].filter((s) => s !== p); await wait(1100); go(all.length ? pick(all) : '/work') }
-  const trick = async () => { speak(pick(T.trick), 2); await wait(700); shush(); await pick(TRICKS)() }
   happy = 0.6; vyHop(200)
-  if (quiet) return speak('…', 2, [['Talk to me', () => { quiet = false; keep.set('buddy-quiet', '0'); speak(pick(T.loud), 2) }], ['Do a trick', trick, 1]])
-  speak(pick(T.open), 2, [["Who's Reem?", () => who()], ['Show me a project', show], [next[1], () => go(next[0]), 1], ['Do a trick', trick, 1], ['Shh', () => { quiet = true; keep.set('buddy-quiet', '1'); speak(pick(T.quiet), 2) }, 1]])
+  if (quiet) return speak('…', 2, [['Talk to me', () => { quiet = false; keep.set('buddy-quiet', '0'); speak(pick(T.loud), 2) }], ['Do a trick', tricks, 1]])
+  speak(pick(T.open), 2, [["Who's Reem?", () => who()], ['Show me a project', show], [next[1], () => go(next[0]), 1], ['Do a trick', tricks, 1], ['Shh', () => { quiet = true; keep.set('buddy-quiet', '1'); speak(pick(T.quiet), 2) }, 1]])
 }
 
 /* ── touching it: click = talk, drag = pick up, let go = throw ── */
@@ -193,7 +215,7 @@ let grab = null
 body.addEventListener('pointerdown', (e) => { if (e.button) return; grab = { x: e.clientX, y: e.clientY, dx: e.clientX - x, dy: e.clientY - y, on: false, tr: [] }; try { body.setPointerCapture(e.pointerId) } catch {} })
 body.addEventListener('pointermove', (e) => {
   if (!grab) return
-  if (!grab.on && Math.hypot(e.clientX - grab.x, e.clientY - grab.y) > 7) { grab.on = true; asleep = false; mode = 'drag'; host = null; shush(); speak(fresh(LINES.lift), 1) }
+  if (!grab.on && Math.hypot(e.clientX - grab.x, e.clientY - grab.y) > 7) { grab.on = true; asleep = false; endShow(); mode = 'drag'; host = null; shush(); speak(fresh(LINES.lift), 1) }
   if (grab.on) { x = e.clientX - grab.dx; y = e.clientY - grab.dy; grab.tr.push([performance.now(), e.clientX, e.clientY]); if (grab.tr.length > 6) grab.tr.shift() }
 })
 const letGo = () => {
@@ -209,8 +231,9 @@ const letGo = () => {
   else if (Math.hypot(vx, vy) > 900) setTimeout(() => speak(fresh(LINES.thrown), 1), 1300)
 }
 body.addEventListener('pointerup', letGo); body.addEventListener('pointercancel', letGo)
-body.addEventListener('click', (e) => { e.stopPropagation(); if (body.dataset.dragged) return; if (asleep) { asleep = false; speak(pick(LINES.wake), 2); return } say.classList.contains('menu') ? shush() : talk() })
-addEventListener('keydown', (e) => { lastMove = performance.now(); if (e.key === 'Escape') shush() })
+body.addEventListener('click', (e) => { e.stopPropagation(); if (body.dataset.dragged || show) return; if (asleep) { asleep = false; speak(pick(LINES.wake), 2); return } say.classList.contains('menu') ? shush() : talk() })
+body.addEventListener('dblclick', () => { shush(); trick() })
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && show) endShow(); lastMove = performance.now(); if (e.key === 'Escape') shush() })
 document.addEventListener('pointerdown', (e) => { if (say.classList.contains('menu') && !say.contains(e.target) && !body.contains(e.target)) shush() }, true)
 
 /* ── noticing things ── */
@@ -254,10 +277,9 @@ addEventListener('scroll', () => { lastScroll = lastMove = performance.now(); as
 /* ── arriving on a page ── */
 let arriving = 0
 async function arrive(first) {
-  const me = ++arriving
+  const me = ++arriving; endShow()
   body.style.display = 'none'; shush(); mode = 'out'; host = null; over = null; covered = 0
-  wear.innerHTML = WEAR[forPage(CLOSET, page())] || ''
-  eyes.style.visibility = ['visor'].includes(forPage(CLOSET, page())) ? 'hidden' : ''
+  dress()
   await wait(first ? 1700 : 450)
   if (me !== arriving) return
   collect(); big = 1; spin = 0; vx = 0; vy = 0; x = small() ? innerWidth - S * 0.72 : innerWidth * 0.86; y = calm ? floor() : -S; mode = calm ? 'sit' : 'fall'; body.style.display = ''; nextIdea = performance.now() + 6500
@@ -272,7 +294,7 @@ async function arrive(first) {
 /* ── having ideas ── */
 function idea(now) {
   nextIdea = now + 6000 + Math.random() * 5000
-  if (calm || mode !== 'sit' || asleep || say.classList.contains('menu') || typing() || now - lastScroll < 700) return
+  if (calm || show || mode !== 'sit' || asleep || say.classList.contains('menu') || typing() || now - lastScroll < 700) return
   if (hold > 0) return
   if (now - lastMove > 38000) { asleep = true; shush(); return }
   const r = Math.random(), list = places()
@@ -280,7 +302,8 @@ function idea(now) {
     const [el, f] = pick(list); hop(el, f)
     const k = Object.keys(LINES.places).find((s) => el.matches(s)); if (k && Math.random() < 0.7) return void setTimeout(() => speak(fresh(LINES.places[k]), 0), 1100)
   } else if (r < 0.72) host ? fall() : walk(small() ? (x > innerWidth / 2 ? 0 : innerWidth) : innerWidth * (0.08 + Math.random() * 0.84))
-  else if (r < 0.8) { vyHop(300); spin = 1 }
+  else if (r < 0.78) { vyHop(300); spin = 1 }
+  else if (r < 0.84 && !quiet && !document.hidden && now - lastScroll > 9000 && now > (idea.next || 45000)) { idea.next = now + 90000; return void trick(pick(CALM)) }
   setTimeout(() => {
     if (LINES.anywhere.every((t) => told.has(t))) LINES.anywhere.forEach((t) => told.delete(t))
     speak((Math.random() < 0.6 && fresh(forPage(Object.entries(LINES.pages), page()) || [])) || fresh(LINES.anywhere), 0)
@@ -294,11 +317,14 @@ function frame(now) {
   requestAnimationFrame(frame)
   const dt = Math.min(0.04, (now - last) / 1000); last = now
   const busy = document.documentElement.classList.contains('page-changing'), blocked = now > frame.look ? ((frame.look = now + 180), (frame.block = !!$('.pj-lb, .lightbox, .vr.is-started'))) : frame.block
-  if (busy || blocked) { if (mode !== 'out' || busy) { mode = 'out'; body.style.display = 'none'; shush(); arriving++ } frame.gone = true; return }
+  if (busy || blocked) { if (mode !== 'out' || busy) { mode = 'out'; endShow(); mode = 'out'; body.style.display = 'none'; shush(); arriving++ } frame.gone = true; return }
   if (frame.gone || page() !== here) { frame.gone = false; here = page(); arrive(false); return }
   if (mode === 'out') return
-  const F = floor(); hold -= dt
-  if (mode === 'sit') {
+  const F = floor(), act = mode === 'trick' && show?.A; hold -= dt
+  if (act) {
+    show.tick(now); if (!show) return
+    x = act.x; y = act.y; rot = act.rot; big = frame.big = act.big; hopY = hopV = 0; sq = 1; sv = 0; if (act.joy) happy = 0.1
+  } else if (mode === 'sit') {
     const [tx, ty] = seat()
     if (host && (!host.isConnected || ty < S + 62 || ty > F + 4 || tx < 10 || tx > innerWidth - 10 || !visible(host))) { const quick = now - lastScroll < 200; vy = 0; fall(); if (quick && Math.random() < 0.3) speak(fresh(LINES.fall), 1) } else { x = tx; y = ty }
     if (!host && x > innerWidth - S * 0.5) x = innerWidth - S * 0.6
@@ -320,16 +346,18 @@ function frame(now) {
   if (hopV || hopY > 0) { hopV -= 1500 * dt; hopY += hopV * dt; if (hopY <= 0) { hopY = 0; hopV = 0; sv = -8; spin = 0 } }
   frame.big = (frame.big ?? 1) + (big - (frame.big ?? 1)) * Math.min(1, dt * 12)
   const T = now / 1000, step = mode === 'walk' ? Math.abs(Math.sin(T * (hold > 3 ? 19 : 11))) * 6 : 0, speaking = now < goal, chat = speaking && !calm ? Math.sin(T * 24) * 0.045 : 0
-  const s = calm ? 1 : clamp(sq + chat + Math.sin(T * (asleep ? 1.6 : 3)) * (asleep ? 0.045 : 0.02), 0.6, 1.35), lean = mode === 'walk' ? Math.sin(T * (hold > 3 ? 19 : 11)) * 7 : mode === 'drag' ? Math.sin(T * 9) * 12 : asleep ? 6 : Math.sin(T * 1.5) * 2.5
+  const s = calm || act ? 1 + chat * 0.5 : clamp(sq + chat + Math.sin(T * (asleep ? 1.6 : 3)) * (asleep ? 0.045 : 0.02), 0.6, 1.35), lean = act ? 0 : mode === 'walk' ? Math.sin(T * (hold > 3 ? 19 : 11)) * 7 : mode === 'drag' ? Math.sin(T * 9) * 12 : asleep ? 6 : Math.sin(T * 1.5) * 2.5
   set(body, 'transform', `translate(${(x - S / 2).toFixed(1)}px,${(y - S - hopY - step).toFixed(1)}px)`)
-  set(svg, 'transformOrigin', mode === 'jump' || mode === 'fall' || hopY > 4 ? '50% 55%' : mode === 'drag' ? '50% 10%' : '50% 100%')
-  set(svg, 'transform', `rotate(${(calm ? 0 : rot + lean + (hopY > 0 ? spin * clamp(hopY / 40, 0, 1) * 360 * ((T * 1.4) % 1) : 0)).toFixed(1)}deg) scale(${((1 / Math.sqrt(s)) * frame.big).toFixed(3)},${(s * frame.big).toFixed(3)})`)
+  set(body, 'visibility', act?.hide ? 'hidden' : '')
+  set(svg, 'transformOrigin', act ? act.o : mode === 'jump' || mode === 'fall' || hopY > 4 ? '50% 55%' : mode === 'drag' ? '50% 10%' : '50% 100%')
+  set(svg, 'transform', `rotate(${(calm ? 0 : rot + lean + (hopY > 0 ? spin * clamp(hopY / 40, 0, 1) * 360 * ((T * 1.4) % 1) : 0)).toFixed(1)}deg) scale(${((1 / Math.sqrt(s)) * frame.big * (act?.sx ?? 1)).toFixed(3)},${(s * frame.big * (act?.sy ?? 1)).toFixed(3)})`)
   // face
   happy -= dt; blink -= dt; if (blink < 0) blink = 1.6 + Math.random() * 3.2
   const near = now - mouse.t < 4000, field = typing() ? document.activeElement.getBoundingClientRect() : null, lx = field ? field.left + Math.min(field.width, 200) : mouse.x, ly = field ? field.top : mouse.y
   look[0] += ((near || field ? clamp((lx - x) * 0.045, -11, 11) : mode === 'walk' ? face * 9 : Math.sin(T * 0.7) * 7) - look[0]) * Math.min(1, dt * 9)
   look[1] += ((near || field ? clamp((ly - y + S / 2) * 0.03, -8, 8) : 0) - look[1]) * Math.min(1, dt * 9)
-  const m = `translate(${look[0].toFixed(1)}px,${look[1].toFixed(1)}px)`, closed = asleep || covered
+  if (act?.look) { look[0] = act.look[0]; look[1] = act.look[1] }
+  const m = `translate(${(look[0] + (act ? act.eye[0] : 0)).toFixed(1)}px,${(look[1] + (act ? act.eye[1] : 0)).toFixed(1)}px)`, closed = asleep || covered
   set(joy, 'display', !closed && happy > 0 ? '' : 'none'); set(shut, 'display', closed ? '' : 'none'); set(eyes, 'display', closed || happy > 0 ? 'none' : '')
   set(joy, 'transform', m); set(eyes, 'transform', `${m} translateY(70px) scaleY(${blink < 0.12 ? 0.12 : 1}) translateY(-70px)`)
   if (asleep !== frame.z) { frame.z = asleep; $$('.bd-z', body).forEach((e) => e.remove()); if (asleep) for (let i = 0; i < 3; i++) body.append(Object.assign(document.createElement('i'), { className: 'bd-z', textContent: 'z' })) }
