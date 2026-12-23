@@ -98,135 +98,158 @@ export function makeCityTexture() {
   return toTexture(c)
 }
 
-/* ── CD case: front cover ────────────────────────────────── */
-export function makeCoverTexture(cat, index) {
-  const [c, g] = canvas(760, 880)
-  g.fillStyle = '#0a0a0a'
-  g.fillRect(0, 0, 760, 880)
+/* ── The folders on the desk: same ink-and-paper look as the VR room ── */
+export const INK = '#1c1114'
+export const PAPER = '#fff3ef'
+export const LOOKS = [
+  { bg: '#ff98a2', dot: '#ff7f8c', side: '#d9606f', fg: INK, tag: INK, tagFg: '#ff98a2' },
+  { bg: PAPER, dot: '#ffd3d8', side: '#d9b9b6', fg: INK, tag: '#ff98a2', tagFg: INK },
+  { bg: '#37262c', dot: '#4d3740', side: '#1f1418', fg: '#ff98a2', tag: '#ff98a2', tagFg: INK },
+  { bg: '#ff5f73', dot: '#ff7f8c', side: '#b93347', fg: INK, tag: PAPER, tagFg: INK },
+]
+export const lookOf = (index) => LOOKS[index % LOOKS.length]
 
-  // abstract art: concentric rings + grain
-  const r = seeded(index * 97 + 3)
-  const cx = 380 + (r() - 0.5) * 200
-  const cy = 360 + (r() - 0.5) * 140
-  for (let i = 18; i > 0; i--) {
-    g.beginPath()
-    g.arc(cx, cy, i * 26, 0, Math.PI * 2)
-    g.fillStyle = i % 2 ? cat.accent : '#0a0a0a'
-    g.globalAlpha = 0.08 + (18 - i) * 0.035
+function pill(g, x, y, w, h, r, fill, line = 0) {
+  g.beginPath()
+  g.roundRect(x, y, w, h, r)
+  if (fill) {
+    g.fillStyle = fill
     g.fill()
   }
-  g.globalAlpha = 1
-  for (let i = 0; i < 9000; i++) {
-    g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.25)'
-    g.fillRect(r() * 760, r() * 880, 2, 2)
-  }
-
-  g.fillStyle = PALETTE.white
-  g.font = `500 20px ${FONTS.label}`
-  g.fillText('REEM AHMED', 40, 60)
-  g.textAlign = 'right'
-  g.fillText(String(index + 1).padStart(2, '0'), 720, 60)
-  g.textAlign = 'left'
-
-  g.fillStyle = cat.accent === PALETTE.white ? PALETTE.white : PALETTE.pink
-  const lines = cat.title.split(' ')
-  const longest = lines.reduce((a, b) => (b.length > a.length ? b : a), '')
-  fitFont(g, longest, 104, FONTS.display, 690)
-  let y = 880 - 60 - (lines.length - 1) * 118
-  for (const l of lines) {
-    g.fillText(l, 36, y)
-    y += 118
-  }
-  g.fillStyle = PALETTE.white
-  g.font = `500 21px ${FONTS.label}`
-  g.fillText(cat.subtitle.toUpperCase(), 40, 880 - 60 - lines.length * 118 + 10)
-  return toTexture(c)
-}
-
-/* ── CD case: inside of the cover (description) ─────────── */
-export function makeInnerTexture(cat) {
-  const [c, g] = canvas(760, 880)
-  g.fillStyle = '#121212'
-  g.fillRect(0, 0, 760, 880)
-  g.fillStyle = PALETTE.pink
-  g.font = `500 21px ${FONTS.label}`
-  g.fillText('◖ REEM AHMED', 48, 72)
-  g.fillStyle = PALETTE.grey
-  g.textAlign = 'right'
-  g.fillText(`${cat.project_count ?? 0} PROJECTS`, 712, 72)
-  g.textAlign = 'left'
-  g.fillStyle = PALETTE.white
-  g.font = `500 44px ${FONTS.body}`
-  wrap(g, cat.description, 48, 560, 650, 56)
-  g.fillStyle = PALETTE.grey
-  g.font = `500 20px ${FONTS.label}`
-  g.fillText('INSERT DISC TO OPEN ▸', 48, 830)
-  return toTexture(c)
-}
-
-/* ── CD case: spine label ────────────────────────────────── */
-export function makeSpineTexture(cat, index) {
-  const [c, g] = canvas(1100, 80)
-  g.fillStyle = '#0c0c0c'
-  g.fillRect(0, 0, 1100, 80)
-  g.fillStyle = cat.accent
-  g.fillRect(0, 0, 90, 80)
-  g.fillStyle = '#0c0c0c'
-  g.font = `500 31px ${FONTS.label}`
-  g.fillText(String(index + 1).padStart(2, '0'), 22, 54)
-  g.fillStyle = PALETTE.white
-  fitFont(g, cat.title, 42, FONTS.display, 820)
-  g.fillText(cat.title, 120, 58)
-  g.fillStyle = PALETTE.grey
-  g.font = `500 24px ${FONTS.label}`
-  g.textAlign = 'right'
-  g.fillText('R·A', 1070, 52)
-  return toTexture(c)
-}
-
-/* ── The disc label ──────────────────────────────────────── */
-export function makeDiscTexture(cat) {
-  const S = 1024
-  const [c, g] = canvas(S, S)
-  const m = S / 2
-  // iridescent silver base
-  const grad = g.createConicGradient(0, m, m)
-  ;['#d9d9d9', '#ffc9cf', '#bfbfbf', '#f3f3f3', '#ffb0b8', '#cfcfcf', '#d9d9d9'].forEach((col, i, a) =>
-    grad.addColorStop(i / (a.length - 1), col),
-  )
-  g.fillStyle = grad
-  g.beginPath()
-  g.arc(m, m, m, 0, Math.PI * 2)
-  g.fill()
-  // printed label ring
-  g.fillStyle = '#0d0d0d'
-  g.beginPath()
-  g.arc(m, m, m * 0.92, 0, Math.PI * 2)
-  g.arc(m, m, m * 0.36, 0, Math.PI * 2, true)
-  g.fill()
-  g.strokeStyle = cat.accent
-  g.lineWidth = 6
-  for (const rr of [0.88, 0.4]) {
-    g.beginPath()
-    g.arc(m, m, m * rr, 0, Math.PI * 2)
+  if (line) {
+    g.lineWidth = line
+    g.strokeStyle = INK
     g.stroke()
   }
-  g.fillStyle = cat.accent === PALETTE.white ? PALETTE.white : PALETTE.pink
+}
+
+// printed dots that get smaller from one corner
+function halftone(g, w, h, color, fromTop = false) {
+  g.fillStyle = color
+  for (let y = 0; y < h / 34; y++) {
+    for (let x = 0; x < w / 40 + 1; x++) {
+      const r = 19 - (x + y) * 0.82
+      if (r < 1.5) continue
+      g.beginPath()
+      g.arc(w - x * 40 - (y % 2) * 20, fromTop ? y * 34 : h - y * 34, r, 0, Math.PI * 2)
+      g.fill()
+    }
+  }
+}
+
+/* front of a folder: a big title you can read from the other side of the desk */
+export function makeCoverTexture(cat, index) {
+  const W = 760
+  const H = 880
+  const L = lookOf(index)
+  const [c, g] = canvas(W, H)
+  g.fillStyle = L.bg
+  g.fillRect(0, 0, W, H)
+  halftone(g, W, H, L.dot)
+  pill(g, 34, 34, W - 68, H - 68, 52, null, 11)
+
+  // number tag and logo
+  pill(g, 74, 76, 214, 78, 39, L.tag)
+  g.fillStyle = L.tagFg
+  g.font = `700 38px ${FONTS.label}`
+  g.fillText(`DISC ${index + 1}`, 108, 129)
+  drawLogo(g, W - 168, 72, 88, L.fg)
+
+  g.fillStyle = L.fg
+  fitFont(g, cat.title, 300, FONTS.display, W - 150)
   g.textAlign = 'center'
-  fitFont(g, cat.title, 92, FONTS.display, m * 1.2)
-  g.fillText(cat.title, m, m - m * 0.48)
-  g.fillStyle = PALETTE.white
+  g.textBaseline = 'middle'
+  g.fillText(cat.title, W / 2, 440)
+  g.textBaseline = 'alphabetic'
+
+  // the pen line under the title
+  g.strokeStyle = L.bg === PAPER ? '#ff5f73' : L.fg
+  g.lineWidth = 13
+  g.lineCap = g.lineJoin = 'round'
+  g.beginPath()
+  for (let i = 0; i <= 12; i++) g[i ? 'lineTo' : 'moveTo'](W / 2 - 192 + i * 32, 620 + (i % 2) * 20)
+  g.stroke()
+
+  g.fillStyle = L.fg
+  g.font = `600 43px ${FONTS.label}`
+  g.fillText(cat.subtitle, W / 2, 740)
+  g.font = `600 34px ${FONTS.label}`
+  g.globalAlpha = 0.8
+  if (cat.project_count) g.fillText(`${cat.project_count} projects`, W / 2, 794)
+  return toTexture(c)
+}
+
+/* inside of the cover: a sheet of paper with the description */
+export function makeInnerTexture(cat, index) {
+  const W = 760
+  const H = 880
+  const [c, g] = canvas(W, H)
+  g.fillStyle = PAPER
+  g.fillRect(0, 0, W, H)
+  halftone(g, W, H, '#ffd3d8', true)
+  pill(g, 34, 34, W - 68, H - 68, 52, null, 11)
+  g.fillStyle = INK
+  fitFont(g, cat.title, 120, FONTS.display, 540)
+  g.fillText(cat.title, 78, 190)
+  g.fillStyle = '#3a262b'
+  g.font = `500 44px ${FONTS.body}`
+  wrap(g, cat.description, 80, 290, 600, 62)
+  pill(g, 76, 710, 470, 88, 30, lookOf(index).side)
+  pill(g, 76, 696, 470, 88, 30, '#ff98a2', 9)
+  g.fillStyle = INK
+  g.font = `700 35px ${FONTS.label}`
+  g.fillText('Insert disc to open', 116, 752)
+  return toTexture(c)
+}
+
+/* the keyboard key a folder stands on */
+export function makeKeyTexture(index) {
+  const [c, g] = canvas(512, 256)
+  g.fillStyle = PAPER
+  g.fillRect(0, 0, 512, 256)
+  pill(g, 14, 14, 484, 228, 44, null, 7)
+  g.fillStyle = INK
+  g.font = `150px ${FONTS.display}`
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  g.fillText(String(index + 1), 256, 138)
+  return toTexture(c)
+}
+
+/* the disc: coloured label, shiny rainbow edge */
+export function makeDiscTexture(cat, index = 0) {
+  const S = 1024
+  const m = S / 2
+  const L = lookOf(index)
+  const [c, g] = canvas(S, S)
+  const foil = g.createConicGradient(0, m, m)
+  ;['#ffd9df', '#ffb0c4', '#c9b6ff', '#a9e4ff', '#c6ffe0', '#fff3b0', '#ffc4a8', '#ffd9df', '#c9b6ff', '#a9e4ff', '#fff3b0', '#ffb0c4', '#ffd9df'].forEach(
+    (col, i, a) => foil.addColorStop(i / (a.length - 1), col),
+  )
+  const ring = (r, fill, line = 0) => {
+    g.beginPath()
+    g.arc(m, m, r, 0, Math.PI * 2)
+    g.fillStyle = fill
+    g.fill()
+    if (line) {
+      g.lineWidth = line
+      g.strokeStyle = INK
+      g.stroke()
+    }
+  }
+  ring(m, INK)
+  ring(m - 16, foil)
+  ring(m * 0.8, L.bg, 10)
+  g.fillStyle = L.fg
+  g.textAlign = 'center'
+  fitFont(g, cat.title, 190, FONTS.display, m * 1.16)
+  g.fillText(cat.title, m, m - m * 0.33)
+  g.font = `600 44px ${FONTS.label}`
+  g.fillText(`DISC ${index + 1}`, m, m + m * 0.47)
   g.font = `500 32px ${FONTS.label}`
-  g.fillText('REEM AHMED · PORTFOLIO DISC', m, m + m * 0.62)
-  // hub
-  g.fillStyle = '#e6e6e6'
-  g.beginPath()
-  g.arc(m, m, m * 0.24, 0, Math.PI * 2)
-  g.fill()
-  g.fillStyle = '#000'
-  g.beginPath()
-  g.arc(m, m, m * 0.08, 0, Math.PI * 2)
-  g.fill()
+  g.fillText(cat.subtitle, m, m + m * 0.58)
+  ring(m * 0.27, foil, 10)
+  ring(m * 0.1, INK)
   return toTexture(c)
 }
 
