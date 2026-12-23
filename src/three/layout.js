@@ -19,11 +19,8 @@ export const DRIVE = {
 
 export const CASE_SIZE = { w: 0.95, h: 1.1, d: 0.07 }
 
-// Two stacks of CD cases on the right of the desk
-export const STACKS = [
-  { x: 1.72, z: -0.05, rotY: 0.06 },
-  { x: 2.95, z: 0.05, rotY: -0.08 },
-]
+// The four folders stand in a row on the right of the desk, each on its own key
+export const ROW = { x: 1.47, z: 0.02, step: 0.655, scale: 0.68, yaw: -0.2, lean: -0.17, key: 0.11 }
 
 const tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
 
@@ -83,28 +80,16 @@ export function frontCasePose(aspect) {
   return { position, quaternion }
 }
 
-/** a case lying flat in a stack, spine facing the viewer */
-export const STACK_BASIS = new THREE.Quaternion().setFromRotationMatrix(
-  new THREE.Matrix4().makeBasis(
-    new THREE.Vector3(0, 0, -1), // case width  → into the stack
-    new THREE.Vector3(-1, 0, 0), // case height → along the desk
-    new THREE.Vector3(0, 1, 0), // cover       → facing up
-  ),
-)
-
-export function stackPose(index) {
-  // fill the stacks alternately so both stay even
-  const stack = STACKS[index % STACKS.length]
-  const lvl = Math.floor(index / STACKS.length)
-  const position = new THREE.Vector3(
-    stack.x + Math.sin(lvl * 2.3) * 0.03,
-    CASE_SIZE.d / 2 + lvl * (CASE_SIZE.d + 0.004),
-    stack.z + Math.cos(lvl * 1.7) * 0.03,
-  )
-  const quaternion = new THREE.Quaternion()
-    .setFromAxisAngle(new THREE.Vector3(0, 1, 0), stack.rotY + Math.sin(lvl * 3.1) * 0.04)
-    .multiply(STACK_BASIS)
-  return { position, quaternion }
+/** a folder standing on its key, turned a little towards the viewer */
+export function standPose(index) {
+  const x = ROW.x + index * ROW.step
+  const z = ROW.z + (index % 2) * 0.07
+  const yaw = ROW.yaw - index * 0.045
+  const half = (CASE_SIZE.h / 2) * ROW.scale
+  const quaternion = new THREE.Quaternion().setFromEuler(new THREE.Euler(ROW.lean, yaw, 0, 'YXZ'))
+  const foot = new THREE.Vector3(x, ROW.key, z)
+  const position = new THREE.Vector3(0, half, 0).applyQuaternion(quaternion).add(foot)
+  return { position, quaternion, foot, yaw }
 }
 
 /** centre of the CD tray top surface, for 0 (closed) … 1 (open) */
