@@ -7,80 +7,13 @@ import * as THREE from 'three'
 import { useStore } from '../store'
 import { CASE_SIZE, ROW, frontCasePose, standPose, trayCenter } from './layout'
 import { discAnim, trayOpen } from './anim'
+import { Ink, NIGHT, paint, paper, slab } from './ink'
 import { INK, lookOf, makeCoverTexture, makeDiscTexture, makeInnerTexture, makeKeyTexture } from './textures'
 
 // disc anchors of every case, so the disc can follow the open case
 const anchors = new Map()
 
 const { w: W, h: H } = CASE_SIZE
-
-/**
- * A soft slab with round corners, like the things in the VR room.
- * Material 0 is the front, 1 the edge, 2 the back. `grow` makes it bigger for the ink line around it.
- */
-function slab(w, h, d, r, soft = 0.012, grow = 0) {
-  w += grow * 2
-  h += grow * 2
-  d += grow * 2
-  r += grow
-  const N = 7 // points per corner
-  const loop = (inset) => {
-    const out = []
-    const rr = r - inset
-    ;[[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([sx, sy], q) => {
-      for (let k = 0; k < N; k++) {
-        const a = (q + k / (N - 1)) * (Math.PI / 2)
-        out.push([sx * (w / 2 - r) + Math.cos(a) * rr, sy * (h / 2 - r) + Math.sin(a) * rr, Math.cos(a), Math.sin(a)])
-      }
-    })
-    return out
-  }
-  const pos = []
-  const nor = []
-  const uv = []
-  const groups = []
-  const push = (p, n) => {
-    pos.push(...p)
-    nor.push(...n)
-    uv.push(n[2] === -1 ? 0.5 - p[0] / w : p[0] / w + 0.5, p[1] / h + 0.5) // the back reads the right way round
-  }
-  const cap = (z, dir) => {
-    const L = loop(soft)
-    const from = pos.length / 3
-    for (let i = 1; i < L.length - 1; i++) {
-      const t = dir > 0 ? [0, i, i + 1] : [0, i + 1, i]
-      t.forEach((k) => push([L[k][0], L[k][1], z], [0, 0, dir]))
-    }
-    return [from, pos.length / 3 - from]
-  }
-  groups.push(cap(d / 2, 1))
-  const from = pos.length / 3
-  // front edge → side → back edge, rounded
-  const steps = []
-  for (let k = 0; k <= 3; k++) steps.push([soft * (1 - Math.sin((k / 3) * (Math.PI / 2))), d / 2 - soft * (1 - Math.cos((k / 3) * (Math.PI / 2))), 1 - k / 3])
-  for (let k = 0; k <= 3; k++) steps.push([soft * (1 - Math.cos((k / 3) * (Math.PI / 2))), -d / 2 + soft * (1 - Math.sin((k / 3) * (Math.PI / 2))), -k / 3])
-  for (let s = 0; s < steps.length - 1; s++) {
-    const [A, B] = [loop(steps[s][0]), loop(steps[s + 1][0])]
-    for (let i = 0; i < A.length; i++) {
-      const j = (i + 1) % A.length
-      const v = (P, k, st) => {
-        const nz = st[2]
-        const f = Math.sqrt(Math.max(0, 1 - nz * nz))
-        push([P[k][0], P[k][1], st[1]], [P[k][2] * f, P[k][3] * f, nz])
-      }
-      v(A, i, steps[s]); v(B, i, steps[s + 1]); v(B, j, steps[s + 1])
-      v(A, i, steps[s]); v(B, j, steps[s + 1]); v(A, j, steps[s])
-    }
-  }
-  groups.push([from, pos.length / 3 - from])
-  groups.push(cap(-d / 2, -1))
-  const geo = new THREE.BufferGeometry()
-  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3))
-  geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nor), 3))
-  geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2))
-  groups.forEach(([a, n], i) => geo.addGroup(a, n, i))
-  return geo
-}
 
 const LINE = 0.016 // thickness of the ink line
 const geos = {
@@ -90,20 +23,6 @@ const geos = {
   coverInk: slab(W, H, 0.03, 0.11, 0.012, LINE),
   key: slab(0.62, 0.42, ROW.key, 0.07, 0.03),
   keyInk: slab(0.62, 0.42, ROW.key, 0.07, 0.03, 0.013),
-}
-
-// lit by the lamp, but with a little light of its own so the print stays readable in the dark
-const paper = (map, glow = 0.3) =>
-  new THREE.MeshStandardMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: glow, roughness: 0.75 })
-const paint = (color, glow = 0.24) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: glow, roughness: 0.7 })
-
-function Ink({ geometry }) {
-  // the same shape, a little bigger, seen from the inside: a drawn outline
-  return (
-    <mesh geometry={geometry} raycast={() => null}>
-      <meshBasicMaterial color={INK} side={THREE.BackSide} />
-    </mesh>
-  )
 }
 
 const smooth = (x) => x * x * (3 - 2 * x)
@@ -132,8 +51,8 @@ function CDCase({ cat, index }) {
     return {
       tex,
       cover: [paper(tex.cover, 0.5), side, paper(tex.inner)],
-      back: [paint(L.bg === '#37262c' ? '#4d3740' : L.side, 0.16), side, side],
-      key: [paper(tex.key, 0.34), paint('#d9b9b6', 0.24), paint('#d9b9b6')],
+      back: [paint(L.back, 0.16), side, side],
+      key: [paper(tex.key, 0.34), paint(NIGHT.bodyDark), paint(NIGHT.bodyDark)],
       disc: paper(tex.disc, 0.5),
     }
     // redraw once the web fonts have loaded

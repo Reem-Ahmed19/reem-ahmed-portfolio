@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, Sparkles } from '@react-three/drei'
-import { EffectComposer, Bloom, Vignette, Noise, SMAA } from '@react-three/postprocessing'
+import { EffectComposer, Bloom, Vignette, SMAA } from '@react-three/postprocessing'
 import { easing } from 'maath'
 import * as THREE from 'three'
 import { useStore } from '../store'
@@ -95,7 +95,7 @@ export function Scene({ active = true }) {
     >
       <color attach="background" args={[PALETTE.black]} />
       <fog attach="fog" args={['#000000', 9, 26]} />
-      <ambientLight intensity={0.18} color="#ffe6e9" />
+      <ambientLight intensity={0.3} color="#ffe6e9" />
       {/* soft city light coming through the window */}
       <directionalLight position={[1, 3, -4]} intensity={0.35} color="#ffd6dc" />
       {/* cool fill from the viewer side */}
@@ -113,8 +113,7 @@ export function Scene({ active = true }) {
 
       <EffectComposer multisampling={0}>
         <SMAA />
-        <Bloom intensity={0.75} luminanceThreshold={0.62} luminanceSmoothing={0.25} mipmapBlur />
-        <Noise opacity={0.035} />
+        <Bloom intensity={0.55} luminanceThreshold={0.7} luminanceSmoothing={0.25} mipmapBlur />
         <Vignette offset={0.25} darkness={0.75} />
       </EffectComposer>
     </Canvas>
