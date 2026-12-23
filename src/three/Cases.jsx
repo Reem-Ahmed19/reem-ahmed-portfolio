@@ -5,73 +5,143 @@ import { easing } from 'maath'
 import gsap from 'gsap'
 import * as THREE from 'three'
 import { useStore } from '../store'
-import { CASE_SIZE, frontCasePose, stackPose, trayCenter } from './layout'
+import { CASE_SIZE, ROW, frontCasePose, standPose, trayCenter } from './layout'
 import { discAnim, trayOpen } from './anim'
-import { makeCoverTexture, makeDiscTexture, makeInnerTexture, makeSpineTexture } from './textures'
+import { INK, lookOf, makeCoverTexture, makeDiscTexture, makeInnerTexture, makeKeyTexture } from './textures'
 
 // disc anchors of every case, so the disc can follow the open case
 const anchors = new Map()
 
 const { w: W, h: H } = CASE_SIZE
-const shell = new THREE.MeshPhysicalMaterial({
-  color: '#111111',
-  roughness: 0.15,
-  metalness: 0,
-  clearcoat: 1,
-  clearcoatRoughness: 0.1,
-})
-const trayMat = new THREE.MeshStandardMaterial({ color: '#0a0a0a', roughness: 0.6 })
 
-// spine plane: text runs along the case height, normal points out of the spine side
-const SPINE_Q = new THREE.Quaternion().setFromRotationMatrix(
-  new THREE.Matrix4().makeBasis(
-    new THREE.Vector3(0, -1, 0),
-    new THREE.Vector3(0, 0, 1),
-    new THREE.Vector3(-1, 0, 0),
-  ),
-)
+/**
+ * A soft slab with round corners, like the things in the VR room.
+ * Material 0 is the front, 1 the edge, 2 the back. `grow` makes it bigger for the ink line around it.
+ */
+function slab(w, h, d, r, soft = 0.012, grow = 0) {
+  w += grow * 2
+  h += grow * 2
+  d += grow * 2
+  r += grow
+  const N = 7 // points per corner
+  const loop = (inset) => {
+    const out = []
+    const rr = r - inset
+    ;[[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([sx, sy], q) => {
+      for (let k = 0; k < N; k++) {
+        const a = (q + k / (N - 1)) * (Math.PI / 2)
+        out.push([sx * (w / 2 - r) + Math.cos(a) * rr, sy * (h / 2 - r) + Math.sin(a) * rr, Math.cos(a), Math.sin(a)])
+      }
+    })
+    return out
+  }
+  const pos = []
+  const nor = []
+  const uv = []
+  const groups = []
+  const push = (p, n) => {
+    pos.push(...p)
+    nor.push(...n)
+    uv.push(n[2] === -1 ? 0.5 - p[0] / w : p[0] / w + 0.5, p[1] / h + 0.5) // the back reads the right way round
+  }
+  const cap = (z, dir) => {
+    const L = loop(soft)
+    const from = pos.length / 3
+    for (let i = 1; i < L.length - 1; i++) {
+      const t = dir > 0 ? [0, i, i + 1] : [0, i + 1, i]
+      t.forEach((k) => push([L[k][0], L[k][1], z], [0, 0, dir]))
+    }
+    return [from, pos.length / 3 - from]
+  }
+  groups.push(cap(d / 2, 1))
+  const from = pos.length / 3
+  // front edge → side → back edge, rounded
+  const steps = []
+  for (let k = 0; k <= 3; k++) steps.push([soft * (1 - Math.sin((k / 3) * (Math.PI / 2))), d / 2 - soft * (1 - Math.cos((k / 3) * (Math.PI / 2))), 1 - k / 3])
+  for (let k = 0; k <= 3; k++) steps.push([soft * (1 - Math.cos((k / 3) * (Math.PI / 2))), -d / 2 + soft * (1 - Math.sin((k / 3) * (Math.PI / 2))), -k / 3])
+  for (let s = 0; s < steps.length - 1; s++) {
+    const [A, B] = [loop(steps[s][0]), loop(steps[s + 1][0])]
+    for (let i = 0; i < A.length; i++) {
+      const j = (i + 1) % A.length
+      const v = (P, k, st) => {
+        const nz = st[2]
+        const f = Math.sqrt(Math.max(0, 1 - nz * nz))
+        push([P[k][0], P[k][1], st[1]], [P[k][2] * f, P[k][3] * f, nz])
+      }
+      v(A, i, steps[s]); v(B, i, steps[s + 1]); v(B, j, steps[s + 1])
+      v(A, i, steps[s]); v(B, j, steps[s + 1]); v(A, j, steps[s])
+    }
+  }
+  groups.push([from, pos.length / 3 - from])
+  groups.push(cap(-d / 2, -1))
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3))
+  geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nor), 3))
+  geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2))
+  groups.forEach(([a, n], i) => geo.addGroup(a, n, i))
+  return geo
+}
+
+const LINE = 0.016 // thickness of the ink line
+const geos = {
+  back: slab(W, H, 0.04, 0.11),
+  backInk: slab(W, H, 0.04, 0.11, 0.012, LINE),
+  cover: slab(W, H, 0.03, 0.11),
+  coverInk: slab(W, H, 0.03, 0.11, 0.012, LINE),
+  key: slab(0.62, 0.42, ROW.key, 0.07, 0.03),
+  keyInk: slab(0.62, 0.42, ROW.key, 0.07, 0.03, 0.013),
+}
+
+// lit by the lamp, but with a little light of its own so the print stays readable in the dark
+const paper = (map, glow = 0.3) =>
+  new THREE.MeshStandardMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: glow, roughness: 0.75 })
+const paint = (color, glow = 0.24) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: glow, roughness: 0.7 })
+
+function Ink({ geometry }) {
+  // the same shape, a little bigger, seen from the inside: a drawn outline
+  return (
+    <mesh geometry={geometry} raycast={() => null}>
+      <meshBasicMaterial color={INK} side={THREE.BackSide} />
+    </mesh>
+  )
+}
 
 const smooth = (x) => x * x * (3 - 2 * x)
 const tmpV = new THREE.Vector3()
+const PEEK = 0.42 // how far the disc looks out of its folder
 
 function CDCase({ cat, index }) {
   const fontsReady = useStore((s) => s.fontsReady)
   const hoveredId = useStore((s) => s.hovered)
   const phase = useStore((s) => s.phase)
   const aspect = useThree((s) => s.size.width / s.size.height)
+  const canvas = useThree((s) => s.gl.domElement)
 
   const group = useRef()
   const contents = useRef()
   const hinge = useRef()
   const anchor = useRef()
-  const spineMat = useRef()
-  const st = useRef({ p: 0, o: 0, h: 0 })
+  const disc = useRef()
+  const key = useRef()
+  const st = useRef({ p: 0, o: 0, h: 0, up: 0, v: 0, spin: 0 })
 
-  const tex = useMemo(
-    () => ({
-      cover: makeCoverTexture(cat, index),
-      inner: makeInnerTexture(cat),
-      spine: makeSpineTexture(cat, index),
-    }),
+  const L = lookOf(index)
+  const mats = useMemo(() => {
+    const tex = { cover: makeCoverTexture(cat, index), inner: makeInnerTexture(cat, index), key: makeKeyTexture(index), disc: makeDiscTexture(cat, index) }
+    const side = paint(L.side)
+    return {
+      tex,
+      cover: [paper(tex.cover, 0.5), side, paper(tex.inner)],
+      back: [paint(L.bg === '#37262c' ? '#4d3740' : L.side, 0.16), side, side],
+      key: [paper(tex.key, 0.34), paint('#d9b9b6', 0.24), paint('#d9b9b6')],
+      disc: paper(tex.disc, 0.5),
+    }
     // redraw once the web fonts have loaded
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [cat, index, fontsReady],
-  )
-  useEffect(() => () => Object.values(tex).forEach((t) => t.dispose()), [tex])
+  }, [cat, index, fontsReady])
+  useEffect(() => () => Object.values(mats.tex).forEach((t) => t.dispose()), [mats])
 
-  const coverMats = useMemo(
-    () => [
-      shell,
-      shell,
-      shell,
-      shell,
-      new THREE.MeshStandardMaterial({ map: tex.cover, roughness: 0.35 }),
-      new THREE.MeshStandardMaterial({ map: tex.inner, roughness: 0.6 }),
-    ],
-    [tex],
-  )
-
-  const S = useMemo(() => stackPose(index), [index])
+  const S = useMemo(() => standPose(index), [index])
   const F = useMemo(() => frontCasePose(aspect), [aspect])
 
   useEffect(() => {
@@ -79,34 +149,54 @@ function CDCase({ cat, index }) {
     return () => anchors.delete(cat.slug)
   }, [cat.slug])
 
-  useCursor(hoveredId === cat.slug && phase === 'desk')
+  const hot = hoveredId === cat.slug && phase === 'desk'
+  useCursor(hot)
+  useEffect(() => {
+    if (!hot) return
+    canvas.dataset.cursor = 'Open'
+    return () => {
+      delete canvas.dataset.cursor
+    }
+  }, [hot, canvas])
 
   useFrame(({ clock }, dt) => {
     const { phase, selected, hovered } = useStore.getState()
+    const time = clock.elapsedTime
     const me = selected === cat.slug
     const front = me && (phase === 'case' || (phase === 'insert' && discAnim.t < 0.22))
     const s = st.current
+    const step = Math.min(dt, 0.033)
     easing.damp(s, 'p', front ? 1 : 0, front ? 0.35 : 0.45, dt)
     easing.damp(s, 'o', front && s.p > 0.8 ? 1 : 0, 0.22, dt)
     easing.damp(s, 'h', hovered === cat.slug && phase === 'desk' ? 1 : 0, 0.1, dt)
+    // hovered: it jumps up from its key like a spring
+    s.v += (s.h - s.up) * 190 * step - s.v * 13 * step
+    s.up += s.v * step
 
     const e = smooth(Math.min(1, Math.max(0, s.p)))
     const g = group.current
     g.position.lerpVectors(S.position, F.position, e)
     g.position.y += Math.sin(e * Math.PI) * 0.5
-    // hover: slide out of the stack towards the viewer
-    tmpV.set(0, 0.02, 0.16).multiplyScalar(s.h)
-    g.position.add(tmpV)
+    g.position.add(tmpV.set(0, 0.13, 0.1).multiplyScalar(s.up * (1 - e)))
     g.quaternion.slerpQuaternions(S.quaternion, F.quaternion, e)
+    g.rotateZ(Math.sin(time * 9) * 0.03 * s.h * (1 - e))
+    g.scale.setScalar(ROW.scale + (1 - ROW.scale) * e)
     // the open case floats gently instead of freezing in place
     if (s.o > 0.01) {
-      const t = clock.elapsedTime
-      g.position.y += Math.sin(t * 1.4) * 0.018 * s.o
-      g.rotateY(Math.sin(t * 0.9) * 0.05 * s.o)
-      g.rotateX(Math.sin(t * 1.1) * 0.025 * s.o)
+      g.position.y += Math.sin(time * 1.4) * 0.018 * s.o
+      g.rotateY(Math.sin(time * 0.9) * 0.05 * s.o)
+      g.rotateX(Math.sin(time * 1.1) * 0.025 * s.o)
     }
-    // hovered spine glows
-    if (spineMat.current) spineMat.current.emissiveIntensity = 0.05 + s.h * 0.9
+    // the print lights up, the key goes down
+    mats.cover[0].emissiveIntensity = 0.5 + s.h * 0.18
+    key.current.position.y = ROW.key / 2 - 0.045 * s.h
+
+    // the disc looks out of the folder and slips inside when you take it
+    const idle = Math.sin(time * 1.1 + index * 1.7) * 0.012
+    anchor.current.position.y = (PEEK + idle + s.up * 0.1) * (1 - e)
+    disc.current.visible = !(me && phase !== 'desk')
+    s.spin -= s.h * step * 5
+    disc.current.rotation.z = Math.sin(time * 0.5 + index * 2) * 0.18 * (1 - s.h) + s.spin
 
     hinge.current.rotation.y = -s.o * Math.PI * 0.9
     contents.current.position.x = (W / 2) * s.o
@@ -118,50 +208,46 @@ function CDCase({ cat, index }) {
     if (phase === 'desk') select(cat.slug)
     else if (phase === 'case' && selected === cat.slug) insert()
   }
+  const hand = {
+    onClick,
+    onPointerOver: (e) => {
+      e.stopPropagation()
+      if (useStore.getState().phase === 'desk') useStore.getState().setHovered(cat.slug)
+    },
+    onPointerOut: () => {
+      if (useStore.getState().hovered === cat.slug) useStore.getState().setHovered(null)
+    },
+  }
 
   return (
-    <group
-      ref={group}
-      onClick={onClick}
-      onPointerOver={(e) => {
-        e.stopPropagation()
-        if (useStore.getState().phase === 'desk') useStore.getState().setHovered(cat.slug)
-      }}
-      onPointerOut={() => {
-        if (useStore.getState().hovered === cat.slug) useStore.getState().setHovered(null)
-      }}
-    >
-      <group ref={contents}>
-        {/* tray (back half) */}
-        <mesh position={[0, 0, -0.0175]} material={shell} castShadow receiveShadow>
-          <boxGeometry args={[W, H, 0.035]} />
-        </mesh>
-        <mesh position={[0, 0, 0.0005]}>
-          <circleGeometry args={[0.43, 48]} />
-          <meshStandardMaterial color="#161616" roughness={0.4} />
-        </mesh>
-        <mesh position={[0, 0, 0.001]} material={trayMat}>
-          <ringGeometry args={[0.05, 0.09, 32]} />
-        </mesh>
-        <group ref={anchor} position={[0, 0, 0.012]} />
-        {/* cover, hinged on the spine edge */}
-        <group ref={hinge} position={[-W / 2, 0, 0.03]}>
-          <mesh position={[W / 2, 0, 0]} material={coverMats} castShadow>
-            <boxGeometry args={[W, H, 0.012]} />
-          </mesh>
+    <group>
+      {/* the keyboard key it stands on */}
+      <group position={[S.foot.x, 0, S.foot.z]} rotation={[0, S.yaw, 0]} {...hand}>
+        <group ref={key} rotation={[-Math.PI / 2, 0, 0]}>
+          <mesh geometry={geos.key} material={mats.key} castShadow receiveShadow />
+          <Ink geometry={geos.keyInk} />
         </group>
-        {/* spine label */}
-        <mesh position={[-W / 2 - 0.003, 0, 0.0]} quaternion={SPINE_Q}>
-          <planeGeometry args={[H, CASE_SIZE.d]} />
-          <meshStandardMaterial
-            ref={spineMat}
-            map={tex.spine}
-            emissiveMap={tex.spine}
-            emissive="#ffffff"
-            emissiveIntensity={0.05}
-            roughness={0.4}
-          />
-        </mesh>
+      </group>
+      <group ref={group} {...hand}>
+        <group ref={contents}>
+          {/* back half */}
+          <mesh position={[0, 0, -0.026]} geometry={geos.back} material={mats.back} castShadow receiveShadow />
+          <group position={[0, 0, -0.026]}>
+            <Ink geometry={geos.backInk} />
+          </group>
+          <group ref={anchor} position={[0, 0, 0.004]}>
+            <mesh ref={disc} material={mats.disc}>
+              <circleGeometry args={[0.4, 64]} />
+            </mesh>
+          </group>
+          {/* cover, hinged on the left edge */}
+          <group ref={hinge} position={[-W / 2, 0, 0.028]}>
+            <group position={[W / 2, 0, 0]}>
+              <mesh geometry={geos.cover} material={mats.cover} castShadow />
+              <Ink geometry={geos.coverInk} />
+            </group>
+          </group>
+        </group>
       </group>
     </group>
   )
@@ -186,13 +272,13 @@ function Disc() {
   const v = useMemo(() => ({ a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), tray: new THREE.Vector3() }), [])
 
   const textures = useMemo(
-    () => Object.fromEntries(categories.map((c) => [c.slug, makeDiscTexture(c)])),
+    () => Object.fromEntries(categories.map((c, i) => [c.slug, makeDiscTexture(c, i)])),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [fontsReady, categories],
   )
   const mats = useMemo(() => {
-    const edge = new THREE.MeshStandardMaterial({ color: '#d0d0d0', metalness: 0.9, roughness: 0.2 })
-    const top = new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 0.35 })
+    const edge = new THREE.MeshStandardMaterial({ color: INK, roughness: 0.6 })
+    const top = new THREE.MeshStandardMaterial({ roughness: 0.6, emissive: '#ffffff', emissiveIntensity: 0.5 })
     const bottom = new THREE.MeshStandardMaterial({ color: '#e8d6d8', metalness: 1, roughness: 0.12 })
     return [edge, top, bottom]
   }, [])
@@ -234,7 +320,7 @@ function Disc() {
     const g = group.current
     const tex = textures[selected]
     if (tex && mats[1].map !== tex) {
-      mats[1].map = tex
+      mats[1].map = mats[1].emissiveMap = tex
       mats[1].needsUpdate = true
     }
 
