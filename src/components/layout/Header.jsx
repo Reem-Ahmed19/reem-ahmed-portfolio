@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Scramble } from '../ui/Scramble'
 import { scroller, lockScroll } from '../../lib/lenis'
-import { MAIN_LINKS, GROUPS } from '../../lib/nav'
+import { MAIN_LINKS } from '../../lib/nav'
 import { Menu } from './Menu'
 import { Logo } from '../ui/Logo'
 
@@ -60,13 +60,11 @@ export function Header() {
   )
 }
 
-const pad = (n) => String(n).padStart(2, '0')
-
 /**
  * Top bar links as a little "deck":
  *  - a glass pill holds the links, a pink puck slides to whichever one you hover (and rests on the current page)
  *  - every link has its side letter (A–D) like a record side
- *  - hovering opens a small track list of that section's pages
+ *  - only the main pages are here, everything else is in the Menu
  */
 function TopNav({ pathname }) {
   const wrap = useRef()
@@ -90,7 +88,6 @@ function TopNav({ pathname }) {
     return () => window.removeEventListener('resize', place)
   }, [target])
 
-  let n = 0
   return (
     <nav className="site-nav" aria-label="Main" ref={wrap} onMouseLeave={() => setHover(null)}>
       <span
@@ -100,7 +97,6 @@ function TopNav({ pathname }) {
       />
       {MAIN_LINKS.map((l, i) => {
         const active = i === activeIdx
-        const group = GROUPS[i]
         return (
           <div key={l.to} className={`nav-item ${hover === i ? 'is-hover' : ''}`} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)}>
             <Link
@@ -113,26 +109,6 @@ function TopNav({ pathname }) {
               <Scramble text={l.label} />
               {active && <span className="nav-spin" aria-hidden />}
             </Link>
-            {group && group.items.length > 1 && (
-              <div className="nav-drop" role="group" aria-label={`${l.label} pages`}>
-                <p className="nav-drop-head">
-                  <span>SIDE {String.fromCharCode(65 + i)}</span> {group.label}
-                </p>
-                {group.items.map((it, k) => {
-                  n++
-                  return (
-                    <Link key={it.to} to={it.to} className={`nav-track ${pathname === it.to ? 'is-now' : ''}`} style={{ '--k': k }}>
-                      <span className="nt-n">{pad(k + 1)}</span>
-                      <span className="nt-t">
-                        <b>{it.label}</b>
-                        <small>{it.desc}</small>
-                      </span>
-                      <span className="nt-play" aria-hidden />
-                    </Link>
-                  )
-                })}
-              </div>
-            )}
           </div>
         )
       })}
