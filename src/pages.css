@@ -128,18 +128,27 @@
 
 /* ── custom cursor ── */
 html.has-cursor, html.has-cursor * { cursor: none !important; }
-.cursor-dot, .cursor-ring { position: fixed; top: 0; left: 0; z-index: 120; pointer-events: none; }
-.cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--pink); }
+/* above everything on the page, the logo character and its bubbles too; the ink edge keeps it visible on pink */
+.cursor-dot, .cursor-ring { position: fixed; top: 0; left: 0; z-index: 2147483000; pointer-events: none; }
+.cursor-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 2px #1c1114, 0 0 0 3px rgba(255,243,239,.85); }
+/* nothing in the corner before the mouse has moved */
+.cursor-dot:not([style*="translate"]), .cursor-ring:has(+ .cursor-dot:not([style*="translate"])) { opacity: 0; }
 .cursor-ring {
   width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%;
-  border: 1px solid rgba(239,239,239,.5); display: grid; place-items: center;
+  border: 1.5px solid rgba(255,243,239,.8); box-shadow: 0 0 0 1.5px rgba(28,17,20,.6), inset 0 0 0 1.5px rgba(28,17,20,.6); display: grid; place-items: center;
   transition: width .3s, height .3s, margin .3s, background .3s, border-color .3s, opacity .3s;
 }
 .cursor-ring span { font-family: var(--label); font-size: 12.2px; color: var(--black); text-transform: uppercase; opacity: 0; transition: opacity .2s; letter-spacing: 0.03em; }
 .cursor-ring.is-link { width: 56px; height: 56px; margin: -28px 0 0 -28px; border-color: var(--pink); }
-.cursor-ring.is-label { width: 86px; height: 86px; margin: -43px 0 0 -43px; background: var(--pink); border-color: var(--pink); }
-.cursor-ring.is-label span { opacity: 1; }
+/* a word: a small keyboard key just above the pointer, so it never covers what you point at */
+.cursor-ring.is-label {
+  width: max-content; height: 34px; margin: 0; padding: 0 14px; border-radius: 12px; translate: -50% calc(-100% - 17px);
+  background: var(--pink); border: 2.5px solid #1c1114; box-shadow: 0 4px 0 #b93347, 0 4px 0 2px #1c1114, 0 2px 0 4px rgba(255,243,239,.9);
+  transition: scale .12s, opacity .3s;
+}
+.cursor-ring.is-label span { opacity: 1; font-weight: 700; font-size: 13.5px; text-transform: none; letter-spacing: 0; }
 .cursor-ring.is-down { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+.cursor-ring.is-label.is-down { width: max-content; height: 34px; margin: 3px 0 0; box-shadow: 0 1px 0 #b93347, 0 1px 0 2px #1c1114, 0 0 0 4px rgba(255,243,239,.9); }
 .cursor-ring.is-gone { opacity: 0; }
 
 /* ── common blocks ── */
